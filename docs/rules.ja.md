@@ -1,9 +1,9 @@
 # 描画関数の決まり
 
+[English](rules.md)
+
 この文書は、描画関数の作者が守ることを書いたものです。
 自分のリポジトリでは、このファイルを変えないでください。読むための文書です。
-
-[English](rules.md)
 
 決まりの正本は、sss-zineのAPIの文書です。
 <https://github.com/sosuisen/sss-zine/blob/491a7405798112060d5bcdb8096a38ed0e47a875/docs/drawing-function-api.md>

@@ -1,10 +1,10 @@
 # 描画関数のテンプレート
 
+[English](README.md)
+
 [sss-zine](https://github.com/sosuisen/sss-zine)の**描画関数**を作るための、テンプレートです。
 描画関数は、プラグインです。利用者からいくつかの値を受け取り、図形をSVGで返します。
 Rustで書きます。プラグインのファイルは、WebAssemblyのファイルです。
-
-[English README](README.md)
 
 テンプレートには、見本が1つ入っています。星です。これを、自分の描画関数に書き換えます。
 

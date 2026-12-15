@@ -1,10 +1,10 @@
 # Drawing function template
 
+[日本語](README.ja.md)
+
 A template for a **drawing function** of [sss-zine](https://github.com/sosuisen/sss-zine).
 A drawing function is a plugin. It takes a few values from the user and returns a figure as SVG.
 You write it in Rust. The plugin file is a WebAssembly file.
-
-[日本語のREADME](README.ja.md)
 
 The template has one sample: a star. Change it into your own drawing function.
 

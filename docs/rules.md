@@ -1,9 +1,9 @@
 # The rules of a drawing function
 
+[日本語](rules.ja.md)
+
 This document tells what the author of a drawing function must follow.
 Do not change this file in your own repository. It is here for you to read.
-
-[日本語](rules.ja.md)
 
 The source of these rules is the API document of sss-zine:
 <https://github.com/sosuisen/sss-zine/blob/491a7405798112060d5bcdb8096a38ed0e47a875/docs/drawing-function-api.md> (in Japanese).

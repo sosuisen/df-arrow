@@ -19,9 +19,7 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-$line = Get-Content Cargo.toml | Where-Object { $_ -match '^name *= *"(.*)" *$' } | Select-Object -First 1
-$null = $line -match '^name *= *"(.*)" *$'
-$name = $Matches[1]
+$name = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].name
 $folder = Join-Path $env:USERPROFILE ".sss-zine/drawing-functions"
 if ($Subfolder -ne "") {
     $folder = Join-Path $folder $Subfolder

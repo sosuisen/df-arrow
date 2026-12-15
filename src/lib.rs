@@ -10,7 +10,8 @@ use drawing_function_sdk::{Arguments, Choice, Color, Draw, Invalid, Seed, export
 
 // The fields of this struct are the fields that the app shows, in this order.
 // `name` and `description` are what a user of the app reads.
-// Raise `plugin_version` when you change the fields or the picture.
+// Raise `plugin_version` when you change the fields or the picture of a
+// plugin that people already use.
 #[derive(Arguments)]
 #[drawing_function(
     name = "Star",
@@ -97,16 +98,18 @@ struct Random(u32);
 
 impl Random {
     fn new(seed: u32) -> Self {
-        Self(seed ^ 0x9e37_79b9)
+        Self(seed)
     }
 
     fn next(&mut self) -> f64 {
-        let mut state = self.0.max(1);
-        state ^= state << 13;
-        state ^= state >> 17;
-        state ^= state << 5;
-        self.0 = state;
-        f64::from(state) / f64::from(u32::MAX)
+        self.0 = self.0.wrapping_add(0x9e37_79b9);
+        let mut mixed = self.0;
+        mixed ^= mixed >> 16;
+        mixed = mixed.wrapping_mul(0x85eb_ca6b);
+        mixed ^= mixed >> 13;
+        mixed = mixed.wrapping_mul(0xc2b2_ae35);
+        mixed ^= mixed >> 16;
+        f64::from(mixed) / f64::from(u32::MAX)
     }
 }
 

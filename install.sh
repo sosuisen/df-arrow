@@ -18,7 +18,7 @@ esac
 cd "$(dirname "$0")"
 cargo wasm
 
-name=$(sed -n 's/^name *= *"\(.*\)" *$/\1/p' Cargo.toml | head -n 1)
+name=$(cargo metadata --no-deps --format-version 1 | sed 's/^{"packages":\[{"name":"\([^"]*\)".*/\1/')
 folder="$HOME/.sss-zine/drawing-functions${subfolder:+/$subfolder}"
 mkdir -p "$folder"
 cp "dist/$name.wasm" "$folder/"

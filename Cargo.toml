@@ -12,8 +12,8 @@ publish = false
 
 # ---------------------------------------------------------------------------
 # Do not change anything below this line. `cargo preview` and `cargo wasm`
-# need it as it is. The only exception is `rev`: see "Move to a newer SDK"
-# in docs/rules.md.
+# need it as it is. There are two exceptions: `rev` (see "Move to a newer
+# SDK" in docs/rules.md) and the marked place for your own dependencies.
 # ---------------------------------------------------------------------------
 
 # The name of the library is fixed, so tools/ can find your code after you
@@ -38,6 +38,9 @@ wasm = ["dep:drawing-function-build"]
 
 [dependencies]
 drawing-function-sdk = { git = "https://github.com/sosuisen/sss-zine", rev = "491a7405798112060d5bcdb8096a38ed0e47a875" }
+
+# You may add your own dependencies under this line. They become a part of
+# the plugin file, so they must build for wasm32-unknown-unknown.
 
 # The plugin file does not hold these two. Keep the three `rev` values the same.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]

@@ -12,6 +12,12 @@ Rustで書きます。プラグインのファイルは、WebAssemblyのファ�
 
 - rustupで入れた[Rust](https://rustup.rs/)。このフォルダーで初めてcargoを実行すると、rustupが、決まった版とWebAssemblyのターゲットを自分で入れます。
 - Git。
+- Windowsでは、Visual StudioのC++のビルドツール。Rustのインストーラーが、入れ方を案内します。
+- Linuxでは、プレビューのために、Skiaが使うライブラリ。Ubuntuでは、次のとおりです。
+
+  ```
+  sudo apt-get install libfontconfig1-dev libfreetype-dev libegl-dev libgl-dev libgles-dev libwayland-dev
+  ```
 
 ## 始め方
 
@@ -52,6 +58,15 @@ Rustで書きます。プラグインのファイルは、WebAssemblyのファ�
    ./install.sh shapes/stars
    ```
 
+   サブフォルダーは、プラグインのフォルダーの下の場所で、名前の間を`/`で区切ります。
+   スクリプトは、`..`、`\`、`:`を含む名前と、`/`か`-`で始まる名前を、断ります。
+
+   Windowsがスクリプトを実行させないときは、次のように起動します。
+
+   ```
+   powershell -ExecutionPolicy Bypass -File .\install.ps1 shapes/stars
+   ```
+
    sss-zineを起動し直します。図形を追加するメニューに、自分の描画関数が出ます。
 
 ## 変えるものと、変えないもの
@@ -61,14 +76,16 @@ Rustで書きます。プラグインのファイルは、WebAssemblyのファ�
 | `src/` | 変える | 自分の描画関数。コードは、すべてここに書きます。 |
 | `Cargo.toml`の`[package]` | 変える | プラグインの名前、版、作者、ライセンス。 |
 | `README.md`、`README.ja.md`、`LICENSE` | 変える | 自分のプラグインのものに書き換えます。 |
-| `Cargo.toml`のそのほかの所 | 変えない | SDK、ライブラリ、2つのコマンド。`rev`だけは、`docs/rules.ja.md`の手順で変えます。 |
+| `Cargo.toml`のそのほかの所 | 変えない | SDK、ライブラリ、2つのコマンド。例外は2つです。印のある場所には、自分の依存を足せます。`rev`は、`docs/rules.ja.md`の手順で変えます。 |
+| `Cargo.lock` | 手では変えない | cargoが書きます。Gitに入れておきます。 |
 | `tools/` | 変えない | `cargo preview`と`cargo wasm`が動かす、小さなプログラム。 |
 | `.cargo/config.toml`、`rust-toolchain.toml` | 変えない | 2つのコマンドと、Rustの版。 |
 | `install.sh`、`install.ps1` | 変えない | プラグインのファイルを写すスクリプト。 |
+| `.github/workflows/ci.yml` | 変えない | GitHubが、あなたのリポジトリで回す確かめ。 |
 | `docs/rules.md`、`docs/rules.ja.md` | 変えない | 決まり。読むための文書です。 |
 | `AGENTS.md` | 足してよい | コーディングエージェントへの指示。終わりに、自分のメモを足せます。 |
 
-変えないファイルは、1行目に、そのことが書いてあります。
+変えないファイルは、初めのほうに、そのことが書いてあります。
 
 ## コーディングエージェントと作る
 

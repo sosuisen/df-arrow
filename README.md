@@ -12,6 +12,12 @@ The template has one sample: a star. Change it into your own drawing function.
 
 - [Rust](https://rustup.rs/), installed with rustup. rustup installs the right version and the WebAssembly target by itself when you first run cargo here.
 - Git.
+- On Windows: the C++ build tools of Visual Studio. The installer of Rust tells you how to get them.
+- On Linux, for the preview: the libraries that Skia needs. On Ubuntu:
+
+  ```
+  sudo apt-get install libfontconfig1-dev libfreetype-dev libegl-dev libgl-dev libgles-dev libwayland-dev
+  ```
 
 ## Start
 
@@ -23,8 +29,8 @@ The template has one sample: a star. Change it into your own drawing function.
    ```
 
    A window opens. The fields are on the right, and the picture is on the left.
-   Change a value: the picture is drawn again.
-   Change the shape of the window: the app stretches a picture in the same way.
+   When you change a value, the picture is drawn again.
+   Change the shape of the window. The app stretches a picture in the same way.
 
 3. Change `src/lib.rs` into your own drawing function. Close the preview and run `cargo preview` again to see it.
 4. In `Cargo.toml`, change the `[package]` part: the name, the version, the authors and the license.
@@ -52,6 +58,15 @@ The template has one sample: a star. Change it into your own drawing function.
    ./install.sh shapes/stars
    ```
 
+   The subfolder is a place under the plugin folder, with `/` between the names.
+   The scripts refuse a name with `..`, `\` or `:`, and a name that starts with `/` or `-`.
+
+   If Windows does not let the script run, start it like this:
+
+   ```
+   powershell -ExecutionPolicy Bypass -File .\install.ps1 shapes/stars
+   ```
+
    Start sss-zine again. Your drawing function is in the menu that adds a figure.
 
 ## What you change, and what you do not
@@ -61,14 +76,16 @@ The template has one sample: a star. Change it into your own drawing function.
 | `src/` | change | Your drawing function. Write all your code here. |
 | `[package]` in `Cargo.toml` | change | The name, the version, the authors and the license of your plugin. |
 | `README.md`, `README.ja.md`, `LICENSE` | change | Write them again for your plugin. |
-| The rest of `Cargo.toml` | do not change | The SDK, the library and the two commands. Only `rev` changes, in the way that `docs/rules.md` tells. |
+| The rest of `Cargo.toml` | do not change | The SDK, the library and the two commands. There are two exceptions. You may add your own dependencies at the marked place. `rev` changes in the way that `docs/rules.md` tells. |
+| `Cargo.lock` | do not change by hand | cargo writes it. Keep it in Git. |
 | `tools/` | do not change | The small programs that `cargo preview` and `cargo wasm` run. |
 | `.cargo/config.toml`, `rust-toolchain.toml` | do not change | The two commands and the Rust version. |
 | `install.sh`, `install.ps1` | do not change | The scripts that copy the plugin file. |
+| `.github/workflows/ci.yml` | do not change | The checks that GitHub runs for your repository. |
 | `docs/rules.md`, `docs/rules.ja.md` | do not change | The rules. Read them. |
 | `AGENTS.md` | may add to | The instructions for a coding agent. You may add your own notes at the end. |
 
-A file that you do not change says so in its first line.
+A file that you do not change says so at its top.
 
 ## Work with a coding agent
 

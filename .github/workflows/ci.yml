@@ -44,7 +44,7 @@ jobs:
         run: cargo test
 
       - name: Build the preview
-        run: cargo build --features preview --bin preview
+        run: cargo build --features preview --bin drawing-function-preview
 
       - name: Build and check the plugin file
         run: cargo wasm

@@ -22,8 +22,10 @@ publish = false
 name = "plugin"
 crate-type = ["cdylib", "rlib"]
 
+# Do not name this program `preview`. On Windows, a program file named
+# preview.exe showed only a black window on a machine with an NVIDIA card.
 [[bin]]
-name = "preview"
+name = "drawing-function-preview"
 path = "tools/preview.rs"
 required-features = ["preview"]
 

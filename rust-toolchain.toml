@@ -1,0 +1,6 @@
+# Do not change this file. rustup installs this Rust version and the target of
+# the plugin file when you run cargo in this folder.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown"]

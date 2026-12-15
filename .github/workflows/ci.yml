@@ -1,0 +1,48 @@
+# Do not change the steps of this file. It checks the sample on every push:
+# the tests, and the build and the checks of the plugin file.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # rust-toolchain.toml names the Rust version and the target of the plugin file.
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: Check the format
+        run: cargo fmt --check
+
+      - name: Run the tests
+        run: cargo test
+
+      - name: Build and check the plugin file
+        run: cargo wasm
+
+      - name: Copy the plugin file into the plugin folder (Linux and macOS)
+        if: runner.os != 'Windows'
+        run: |
+          ./install.sh ci/check
+          ls "$HOME/.sss-zine/drawing-functions/ci/check"/*.wasm
+
+      - name: Copy the plugin file into the plugin folder (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./install.ps1 ci/check
+          Get-Item "$env:USERPROFILE/.sss-zine/drawing-functions/ci/check/*.wasm"

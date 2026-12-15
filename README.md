@@ -1,0 +1,86 @@
+# Drawing function template
+
+A template for a **drawing function** of [sss-zine](https://github.com/sosuisen/sss-zine).
+A drawing function is a plugin. It takes a few values from the user and returns a figure as SVG.
+You write it in Rust. The plugin file is a WebAssembly file.
+
+[日本語のREADME](README.ja.md)
+
+The template has one sample: a star. Change it into your own drawing function.
+
+## What you need
+
+- [Rust](https://rustup.rs/), installed with rustup. rustup installs the right version and the WebAssembly target by itself when you first run cargo here.
+- Git.
+
+## Start
+
+1. On GitHub, press **Use this template** and make your own repository. Clone it.
+2. Open the preview of the sample.
+
+   ```
+   cargo preview
+   ```
+
+   A window opens. The fields are on the right, and the picture is on the left.
+   Change a value: the picture is drawn again.
+   Change the shape of the window: the app stretches a picture in the same way.
+
+3. Change `src/lib.rs` into your own drawing function. Close the preview and run `cargo preview` again to see it.
+4. In `Cargo.toml`, change the `[package]` part: the name, the version, the authors and the license.
+5. Build the plugin file.
+
+   ```
+   cargo wasm
+   ```
+
+   It builds `dist/<name>.wasm` and checks it in the same way as the app runs it.
+   When a check fails, it tells you which one, and it writes no file.
+   The first run takes a few minutes.
+
+6. Copy the plugin file into the plugin folder of sss-zine.
+
+   ```
+   ./install.sh            # macOS and Linux
+   .\install.ps1           # Windows
+   ```
+
+   The script runs `cargo wasm` and copies the file into `.sss-zine/drawing-functions` in your home folder.
+   Give a subfolder to choose the place in the menu of the app:
+
+   ```
+   ./install.sh shapes/stars
+   ```
+
+   Start sss-zine again. Your drawing function is in the menu that adds a figure.
+
+## What you change, and what you do not
+
+| Place | You | What it is |
+| --- | --- | --- |
+| `src/` | change | Your drawing function. Write all your code here. |
+| `[package]` in `Cargo.toml` | change | The name, the version, the authors and the license of your plugin. |
+| `README.md`, `README.ja.md`, `LICENSE` | change | Write them again for your plugin. |
+| The rest of `Cargo.toml` | do not change | The SDK, the library and the two commands. Only `rev` changes, in the way that `docs/rules.md` tells. |
+| `tools/` | do not change | The small programs that `cargo preview` and `cargo wasm` run. |
+| `.cargo/config.toml`, `rust-toolchain.toml` | do not change | The two commands and the Rust version. |
+| `install.sh`, `install.ps1` | do not change | The scripts that copy the plugin file. |
+| `docs/rules.md`, `docs/rules.ja.md` | do not change | The rules. Read them. |
+| `AGENTS.md` | may add to | The instructions for a coding agent. You may add your own notes at the end. |
+
+A file that you do not change says so in its first line.
+
+## Work with a coding agent
+
+`AGENTS.md` tells a coding agent how to work in this repository.
+The agent asks you what figure you want to draw and which values the user should change. Then it reads the rules and writes the code.
+You look at the result with `cargo preview`.
+
+## The rules
+
+Read [docs/rules.md](docs/rules.md) before you give your plugin to other people.
+It tells what a drawing function must do, what the app refuses, and what the two commands check.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Change it for your own plugin if you want another license.

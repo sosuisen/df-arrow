@@ -99,7 +99,7 @@ A file that you do not change says so at its top.
 ## Work with a coding agent
 
 `AGENTS.md` tells a coding agent how to work in this repository.
-The agent asks you what figure you want to draw and which values the user should change. Then it reads the rules and writes the code.
+The agent asks you what figure you want to draw and which values the user should change. Then it reads the rules and writes the code. It also writes `README.md` and `README.ja.md` again as the specification of your drawing function: what it draws, and the label, the range, the default and the meaning of each field.
 You look at the result with `cargo preview`.
 
 ## The rules

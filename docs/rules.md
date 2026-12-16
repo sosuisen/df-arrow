@@ -6,9 +6,9 @@ This document tells what the author of a drawing function must follow.
 Do not change this file in your own repository. It is here for you to read.
 
 The source of these rules is the API document of sss-zine:
-<https://github.com/sosuisen/sss-zine/blob/2b945d16d1e56335717262d94fe5674d59f862bc/docs/drawing-function-api.md> (in Japanese).
+<https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/drawing-function-api.md> (in Japanese).
 This document takes from it the rules that matter to an author.
-It was taken from commit `2b945d1` of sss-zine.
+It was taken from commit `f56a7e4` of sss-zine.
 When the two differ, the API document is right.
 
 ## Words
@@ -17,6 +17,8 @@ When the two differ, the API document is right.
 - A **field** is one value that the user gives, such as the number of points. The app shows one entry for each field.
 - The **definition** is the name, the description, the plugin version and the fields of your drawing function.
 - A **validation error** is the answer of your drawing function when it cannot draw with the given values.
+- The **frame** is the rectangle on the sheet that the app draws your picture in. The user changes its size with the handles.
+- The **frame size** is the width and the height of the frame, in pixels of the sheet.
 
 ## What you change, and what you do not
 
@@ -102,10 +104,17 @@ impl Draw for Star {
     fn draw(&self) -> Result<String, Invalid> {
         // return the SVG, or a validation error
     }
+
+    // You may leave this function out.
+    fn draw_in_frame(&self, frame: Frame) -> Result<String, Invalid> {
+        // return the SVG for a frame of this size, or a validation error
+    }
 }
 ```
 
-- **The same values must always give the same SVG.** The app saves the values, not the picture, and it may draw the figure again later.
+- `draw` is called when there is no frame. You must write it.
+- `draw_in_frame` is called when there is a frame. See "The frame size".
+- **The same values and the same frame size must always give the same SVG.** The app saves the values, not the picture, and it may draw the figure again later. Without a frame, the same values must always give the same SVG.
 - Make every random number from the `Seed` field. Do not use the clock. A plugin cannot read files, the network or the time.
 - Return a validation error only for a rule that the definition cannot say. The usual case is a rule between two fields. The app already keeps each value inside its own `min` and `max`.
   - `Invalid::field(Self::FIELD.points, "message")` is an error of one field. The app shows it beside that entry.
@@ -114,13 +123,55 @@ impl Draw for Star {
 - **The default values must draw.** The app adds a new figure with the defaults. `cargo wasm` fails when the defaults give a validation error.
 - Do not panic. A panic is a failed call in the app.
 
+### The frame size
+
+The app passes the frame size to your drawing function.
+With it, you can draw for the shape of the frame. A circle can stay round in a wide frame. A line can keep its width in a large frame.
+The reasons of these rules are in two documents of sss-zine: [ADR 018](https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/adr/adr-018-frame-size-for-drawing-functions.md) and [ADR 019](https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/adr/adr-019-rotation-and-frames-in-hundredths-of-a-pixel.md) (in Japanese).
+
+`Frame` gives three numbers.
+
+| Call | Type | What it is |
+| --- | --- | --- |
+| `frame.width()` | `f64` | The width of the frame. |
+| `frame.height()` | `f64` | The height of the frame. |
+| `frame.aspect_ratio()` | `f64` | The width divided by the height. |
+
+- The width and the height are from 1 to 16384. They are never infinite and never NaN.
+- **The width and the height may have fractions.** The app passes them in steps of 0.01. Do not expect whole numbers.
+- The unit is one pixel of the sheet. It is not a pixel of the screen, so the zoom of the app does not change the frame size.
+- When a frame is larger than 16384, the app passes a smaller size. It keeps the ratio and makes the longer side 16384. The shorter side is never below 1.
+
+The rules:
+
+- **Never fail because of the frame size.** Every width and height from 1 to 16384 must draw. Do not return a validation error for a frame, and do not panic.
+- When your picture grows with the frame, keep it inside the limits yourself. Take care of the length of the SVG, the drawing amount, and the work of one call.
+- The same plugin version, the same values and the same frame size must always give the same SVG.
+- **The size of your SVG may differ from the frame.** The app stretches every SVG to the frame, and it does not keep the ratio.
+  - An SVG with the ratio of the frame keeps a circle round.
+  - An SVG with the size of the frame makes 1 in the SVG one pixel of the sheet.
+- **Without a frame, you choose the size and the shape.** That is `draw`. The app makes the first frame of a new figure from the `width` and the `height` of this SVG.
+- You do not have to use the frame size. Without `draw_in_frame`, the SDK calls `draw` for every frame, and the app stretches that SVG to the frame.
+
+When the app calls your drawing function:
+
+| When | The call |
+| --- | --- |
+| The user adds a figure | Two calls. First `draw`, without a frame. The app makes the frame from this SVG. Then `draw_in_frame` with the size of that frame. The app keeps the second SVG. When the second call fails, it keeps the first one. |
+| The user changes a value | `draw_in_frame` with the size of the frame. The frame does not change. |
+| The user lets go of a handle | `draw_in_frame` with the new size, once, when the size differs from the size before the drag. |
+| The user drags a handle | No call. The app stretches the SVG that it has. |
+| The user opens a saved file | No call. The app draws the saved SVG. |
+
+The frame size of the second call at the start may differ a little from the size of your first SVG. So the two SVGs may differ.
+
 ## The SVG
 
 The app draws the SVG with the Skia library. Skia does not draw everything that a browser draws.
 
 - The root element `<svg>` needs `width` and `height`: plain numbers above 0, without a unit.
 - The root element needs a `viewBox`. Without it, the figure does not stretch.
-- **The app does not keep the ratio of the picture.** It stretches the `viewBox` to the frame of the figure, and the user can give the frame any shape. `preserveAspectRatio` is not read. The preview keeps the ratio at first. Press "Stretch to the window" in the preview, and look at your picture in a wide and in a tall window.
+- **The app does not keep the ratio of the picture.** It stretches the `viewBox` to the frame of the figure, and the user can give the frame any shape. `preserveAspectRatio` is not read. To keep the shape of your picture, draw for the frame with `draw_in_frame`. The preview keeps the ratio at first. Press "Stretch to the window" in the preview, and look at your picture in a wide and in a tall window.
 - Files and URLs outside the SVG are not read. An image inside the SVG, as a `data:` URL, is drawn by the app and by the preview. Write `xlink:href` on `<image>`, never a plain `href`.
 - Do not write a coordinate that is infinite or NaN. Take care when you divide by a value of the user.
 
@@ -148,6 +199,12 @@ The app refuses a plugin or a picture that goes over one of these.
 | The number of variants of one choice | 256 |
 | The number of validation errors of one call | 64 |
 | The length of a name, a label, a value, a message, and of `name` and `description` | 1KiB |
+
+The frame size has a range too. The app keeps it, so you do not check it.
+
+| What | Range |
+| --- | --- |
+| The width and the height of the frame that the app passes | 1 to 16384, with fractions |
 
 ## The drawing amount
 
@@ -188,7 +245,7 @@ What this means for you:
 
 ## The plugin version
 
-- Raise `plugin_version` by 1 when you change a plugin that people already use, in one of these ways: you change the fields, or the same values give another SVG, or you change when you return a validation error.
+- Raise `plugin_version` by 1 when you change a plugin that people already use, in one of these ways: you change the fields, or the same values and the same frame size give another SVG, or you change when you return a validation error.
 - While only you use the plugin, you do not need to raise it.
 - Fields change when you change their number, order, names, labels, types, limits or defaults.
 - The app saves the plugin version with each figure. A figure that was made with an older version asks your plugin for that version.
@@ -213,11 +270,22 @@ What this means for you:
 
 A color field stays at its default. A seed field stays at its default, or at 0 when it has none.
 
+These sets are drawn without a frame.
+Then `cargo wasm` draws the defaults in four frame sizes: 1×1, 16384×1, 1×16384 and 16384×16384.
+It fails when one of them fails, or when one of these SVGs goes over a limit.
+This tries only four sizes. It does not show that every frame size draws.
+
+The preview passes a frame size in this way:
+
+- With "Keep the ratio", it passes no frame. You see the picture of `draw`.
+- With "Stretch to the window", it passes the size of the drawing area as the frame size. It draws again each time the size of the window changes.
+
 Nothing checks these. You must look yourself.
 
 - Values that only fail together. `cargo wasm` changes one field at a time.
-- That the same values always give the same SVG.
-- How the picture looks, also when it is stretched.
+- That the same values and the same frame size always give the same SVG.
+- Frame sizes between the four of `cargo wasm`, and frame sizes with other values than the defaults.
+- How the picture looks, also in a wide, a tall, a small and a large frame.
 - That you raised the plugin version.
 
 ## Move to a newer SDK
@@ -226,3 +294,6 @@ Nothing checks these. You must look yourself.
 To move to a newer SDK, change the three `rev` values to the same new commit, and run `cargo test` and `cargo wasm`.
 Keep the three values the same.
 The [template repository](https://github.com/sosuisen/drawing-function-template) always has a `rev` that works.
+
+A new SDK often comes with new rules and new tools.
+So it is better to take in the whole update of the template. "Taking in updates of the template" in `AGENTS.md`, and in the README of the template repository, tells how.

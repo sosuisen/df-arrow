@@ -31,7 +31,9 @@ The template has one sample: a star. Change it into your own drawing function.
    A window opens. The fields are on the right, and the picture is on the left.
    When you change a value, the picture is drawn again.
    Beside the label of a number, you see its range.
-   The line around the picture is its frame. Press "Stretch to the window" and change the shape of the window. The app stretches a picture in the same way.
+   The line around the picture is its frame. Press "Stretch to the window" and change the shape of the window.
+   With "Keep the ratio", the preview passes no frame size to your drawing function. With "Stretch to the window", it passes the size of the drawing area as the frame size.
+   The outline of the sample star keeps its width when the frame changes.
 
 3. Change `src/lib.rs` into your own drawing function. Close the preview and run `cargo preview` again to see it.
 4. In `Cargo.toml`, change the `[package]` part: the name, the version, the authors and the license.
@@ -42,6 +44,7 @@ The template has one sample: a star. Change it into your own drawing function.
    ```
 
    It builds `dist/<name>.wasm` and checks it in the same way as the app runs it.
+   It also draws the default values in four frame sizes: 1×1, 16384×1, 1×16384 and 16384×16384. It fails when one of them fails.
    When a check fails, it tells you which one, and it writes no file.
    The first run takes a few minutes.
 
@@ -96,10 +99,40 @@ The template has one sample: a star. Change it into your own drawing function.
 
 A file that you do not change says so at its top.
 
+## The frame size
+
+In the app, a figure has a frame. The user changes the size of the frame with the handles.
+The app stretches the SVG of your drawing function to the frame. It does not keep the ratio.
+
+The app passes the size of the frame to your drawing function. So you can draw for the frame.
+
+```rust
+impl Draw for Star {
+    // No frame: choose the size and the shape yourself.
+    fn draw(&self) -> Result<String, Invalid> { ... }
+
+    // You may leave this out. The app then stretches the SVG of `draw`.
+    fn draw_in_frame(&self, frame: Frame) -> Result<String, Invalid> { ... }
+}
+```
+
+- `frame.width()` and `frame.height()` are `f64` numbers from 1 to 16384, in pixels of the sheet. They may have fractions.
+- `frame.aspect_ratio()` is the width divided by the height.
+- An SVG with the size of the frame keeps the width of a line. An SVG with the ratio of the frame keeps a circle round.
+- Every frame size from 1 to 16384 must draw. A frame size must never be the reason of an error.
+
+The app calls your drawing function at these times.
+
+- When the user adds a figure, it calls twice. First `draw`, without a frame. The app makes the frame from this SVG. Then `draw_in_frame` with the size of that frame.
+- When the user changes a value, it calls `draw_in_frame` with the size of the frame.
+- When the user lets go of a resize handle and the size differs, it calls `draw_in_frame` once with the new size.
+
+[docs/rules.md](docs/rules.md) has all the rules of the frame size.
+
 ## Work with a coding agent
 
 `AGENTS.md` tells a coding agent how to work in this repository.
-The agent asks you what figure you want to draw and which values the user should change. Then it reads the rules and writes the code. It also writes `README.md` and `README.ja.md` again as the specification of your drawing function: what it draws, and the label, the range, the default and the meaning of each field.
+The agent asks you what figure you want to draw and which values the user should change. Then it reads the rules and writes the code. It also writes `README.md` and `README.ja.md` again as the specification of your drawing function: what it draws, the label, the range, the default and the meaning of each field, and how the figure changes with the frame size.
 You look at the result with `cargo preview`.
 
 ## The rules

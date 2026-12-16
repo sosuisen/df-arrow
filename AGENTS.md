@@ -15,7 +15,7 @@ You help the developer of this repository to write it.
    - **Are there values that do not work together?** These become validation errors.
    - **What are the name and the description that the user of the app reads, and in which language?** The labels and the error messages are in the same language.
    - **What is the name of the plugin file?** It is the package name in `Cargo.toml`. Ask also for the authors and the license of `[package]`.
-   - **How should the figure look when the user makes it wide or tall?** The app stretches the picture and does not keep its ratio.
+   - **How should the figure change with the size of its frame?** Ask about a wide, a tall, a small and a large frame. The app stretches the picture to the frame and does not keep its ratio. With `draw_in_frame`, the function can draw for the frame. For example, a circle stays round, or a line keeps its width.
 4. Tell the developer the fields that you plan, as a table: label, type, range and default. Start to write code after the developer agrees.
 
 When the developer speaks another language than English, ask and answer in that language.
@@ -32,13 +32,66 @@ When the developer speaks another language than English, ask and answer in that 
 
 There is no text field and no on/off field. For on/off, use a choice with two variants.
 
+## How to draw for the frame
+
+The frame is the rectangle on the sheet that the app draws the picture in. The user changes its size with the handles.
+`Draw` has two functions.
+
+```rust
+impl Draw for Star {
+    fn draw(&self) -> Result<String, Invalid> {
+        // no frame: choose the size and the shape yourself
+    }
+
+    fn draw_in_frame(&self, frame: Frame) -> Result<String, Invalid> {
+        // draw for a frame of this size
+    }
+}
+```
+
+- You must write `draw`. The app makes the first frame of a new figure from the `width` and the `height` of its SVG.
+- `draw_in_frame` is optional. Without it, the SDK calls `draw` for every frame, and the app stretches that SVG. Write it when the answer of the developer needs it.
+- Import `Frame` from `drawing_function_sdk`. `src/lib.rs` shows both functions.
+
+`Frame` gives three numbers.
+
+| Call | Type | What it is |
+| --- | --- | --- |
+| `frame.width()` | `f64` | The width of the frame, in pixels of the sheet. |
+| `frame.height()` | `f64` | The height of the frame, in pixels of the sheet. |
+| `frame.aspect_ratio()` | `f64` | The width divided by the height. |
+
+The width and the height are from 1 to 16384. They may have fractions: the app passes them in steps of 0.01.
+
+The app stretches every SVG to the frame, and it does not keep the ratio. So the size of the SVG decides what the frame does.
+
+| You return | What happens |
+| --- | --- |
+| An SVG with the size of the frame | 1 in the SVG is one pixel of the sheet. A line keeps its width in every frame. |
+| An SVG with the ratio of the frame | A circle stays round. The picture grows with the frame. |
+| An SVG with another ratio | The app stretches it to the frame. |
+
+The app calls the function at these times.
+
+| When | The call |
+| --- | --- |
+| The user adds a figure | Two calls. First `draw`, without a frame. The app makes the frame from this SVG. Then `draw_in_frame` with the size of that frame. |
+| The user changes a value | `draw_in_frame` with the size of the frame. |
+| The user lets go of a resize handle | `draw_in_frame` with the new size, once, when the size differs from the size before the drag. |
+
+The app does not call the function while the user drags a handle. It stretches the SVG that it has.
+
+Write the checks of the values and the drawing once, and call them from both functions. `src/lib.rs` does this with `check` and `svg`.
+
 ## Rules that you must not break
 
 These are the ones that agents break most. `docs/rules.md` has all of them.
 
 - Write code only in `src/`. Write the README files again for the plugin, in the way that "Write the README" tells. Do not change `tools/`, `.cargo/config.toml`, `rust-toolchain.toml`, `install.sh`, `install.ps1`, `.github/`, `docs/`, or the part of `Cargo.toml` below the line that says so.
 - Try to work without a new dependency. If you need one, ask the developer first. Then add it only at the marked place under `[dependencies]` in `Cargo.toml`. It must build for `wasm32-unknown-unknown`. A plugin cannot read files, the network, the clock or the random numbers of the system.
-- The same values must always give the same SVG. Make random numbers only from the `Seed` field.
+- The same values and the same frame size must always give the same SVG. Make random numbers only from the `Seed` field.
+- Never fail because of the frame size. Every width and height from 1 to 16384 must draw, also with fractions. Do not return a validation error for a frame. When the picture grows with the frame, keep the number of shapes and the length of the SVG under a fixed bound.
+- Do not divide by a length that comes from the frame after you subtract from it. A frame can be 1 wide or 1 high.
 - The default values must draw a figure. They must not give a validation error.
 - The root `<svg>` needs `width`, `height` and `viewBox`.
 - The app draws with Skia. Do not use `<text>`, a `<style>` element, markers or `<symbol>`. Write `xlink:href` on `<use>`, never a plain `href`.
@@ -62,9 +115,12 @@ cargo wasm
 ```
 
 - Write tests in `src/` for what the developer asked: the number of shapes, the validation errors, and that the same values give the same SVG.
+- When you write `draw_in_frame`, test it too: a wide and a tall frame, a frame with fractions, the smallest and the largest frame, and that the same frame gives the same SVG. Make a frame in a test with `Frame::new(width, height)`. It returns `None` outside 1 to 16384.
 - `cargo wasm` builds the plugin file and runs it in the same way as the app. It must pass before you say that the work is done. The first run takes a few minutes.
+- `cargo wasm` also draws the default values in four frame sizes: 1×1, 16384×1, 1×16384 and 16384×16384. It fails when one of them fails.
 - `cargo preview` opens a window. You cannot look at it, so ask the developer to run it and to tell you what the picture looks like. Ask them to try the smallest and the largest values. Ask them to press "Stretch to the window" and to try a wide and a tall window.
-- `cargo wasm` changes one field at a time. Think about values that only fail together, and test them yourself.
+- The preview passes no frame with "Keep the ratio", so it shows the picture of `draw`. With "Stretch to the window", it passes the size of the drawing area as the frame size, so it shows the picture of `draw_in_frame`.
+- `cargo wasm` changes one field at a time, and it tries the four frame sizes only with the defaults. Think about values that only fail together, and about values that fail only in a small or a large frame. Test them yourself.
 
 ## Write the README
 
@@ -89,7 +145,7 @@ Write these parts, in this order.
    | Meaning | What the value changes in the figure, and its unit. One or two short sentences. |
 
 5. **Values that do not work together.** If the function has validation errors, list each one under the table: which values, and the message. Leave this part out when there is none.
-6. **How the figure looks when it is stretched.** The app stretches the figure to its frame. Tell what a wide frame and a tall frame do to the figure.
+6. **How the figure changes with the frame size.** Tell what a wide frame, a tall frame, a small frame and a large frame do to the figure. Say what stays the same, such as the width of a line or the shape of a circle, and what stretches. When the function has no `draw_in_frame`, say that the app stretches the whole figure to its frame.
 7. **Build and install.** Say that Rust, installed with rustup, is needed. Then give this list of commands, with the name of your plugin file:
 
    ```
@@ -107,6 +163,6 @@ Write these parts, in this order.
 
 Take every label, name, range and default from the code. Do not write them from memory.
 Do not copy the parts of the template README that tell how to use the template.
-Whenever you change a field, a range, a default, a label or a validation error, change both README files in the same step.
+Whenever you change a field, a range, a default, a label, a validation error, or how the figure changes with the frame size, change both README files in the same step.
 
 When you are done, tell the developer what you made, which checks passed, and what you could not check. Say that you wrote the two README files again, and ask the developer to read them. Do not run `install.sh` or `install.ps1` unless the developer asks: they copy a file into the folder of the app.

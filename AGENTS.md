@@ -63,7 +63,7 @@ cargo wasm
 
 - Write tests in `src/` for what the developer asked: the number of shapes, the validation errors, and that the same values give the same SVG.
 - `cargo wasm` builds the plugin file and runs it in the same way as the app. It must pass before you say that the work is done. The first run takes a few minutes.
-- `cargo preview` opens a window. You cannot look at it, so ask the developer to run it and to tell you what the picture looks like. Ask them to try the smallest and the largest values, and a wide and a tall window.
+- `cargo preview` opens a window. You cannot look at it, so ask the developer to run it and to tell you what the picture looks like. Ask them to try the smallest and the largest values. Ask them to press "Stretch to the window" and to try a wide and a tall window.
 - `cargo wasm` changes one field at a time. Think about values that only fail together, and test them yourself.
 
 When you are done, tell the developer what you made, which checks passed, and what you could not check. Do not run `install.sh` or `install.ps1` unless the developer asks: they copy a file into the folder of the app.

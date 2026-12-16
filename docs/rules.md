@@ -6,11 +6,11 @@ This document tells what the author of a drawing function must follow.
 Do not change this file in your own repository. It is here for you to read.
 
 The source of these rules is the API document of sss-zine:
-<https://github.com/sosuisen/sss-zine/blob/491a7405798112060d5bcdb8096a38ed0e47a875/docs/drawing-function-api.md> (in Japanese).
+<https://github.com/sosuisen/sss-zine/blob/bb2eac416b1b651aaf1dd719108bba5df5e7506b/docs/drawing-function-api.md> (in Japanese).
 This document takes from it the rules that matter to an author.
-It was taken from commit `491a740` of sss-zine.
+It was taken from commit `bb2eac4` of sss-zine.
 When the two differ, the API document is right.
-"The drawing amount" is not in that API document yet. It was taken from ADR 014 and ADR 016 of sss-zine, which the app will follow.
+The amount of an image in "The drawing amount" is not in that API document yet. It was taken from ADR 016 of sss-zine, which the app will follow.
 
 ## Words
 
@@ -121,7 +121,7 @@ The app draws the SVG with the Skia library. Skia does not draw everything that 
 
 - The root element `<svg>` needs `width` and `height`: plain numbers above 0, without a unit.
 - The root element needs a `viewBox`. Without it, the figure does not stretch.
-- **The app does not keep the ratio of the picture.** It stretches the `viewBox` to the frame of the figure, and the user can give the frame any shape. `preserveAspectRatio` is not read. Look at your picture in a wide and in a tall preview window.
+- **The app does not keep the ratio of the picture.** It stretches the `viewBox` to the frame of the figure, and the user can give the frame any shape. `preserveAspectRatio` is not read. The preview keeps the ratio at first. Press "Stretch to the window" in the preview, and look at your picture in a wide and in a tall window.
 - Files and URLs outside the SVG are not read. An image inside the SVG, as a `data:` URL, is drawn by the app. The preview does not draw it yet.
 - Do not write a coordinate that is infinite or NaN. Take care when you divide by a value of the user.
 
@@ -144,7 +144,7 @@ The app refuses a plugin or a picture that goes over one of these.
 | The memory of one call | 64MiB |
 | The length of the SVG | 1MiB |
 | The depth of the elements of the SVG. The root is 1 | 100 |
-| The drawing amount of the SVG. The app will check it. See the next section | 100,000 |
+| The drawing amount of the SVG. See the next section | 100,000 |
 | The number of fields | 64 |
 | The number of variants of one choice | 256 |
 | The number of validation errors of one call | 64 |
@@ -154,13 +154,15 @@ The app refuses a plugin or a picture that goes over one of these.
 
 This matters when your SVG uses `<use>`, clip paths, masks, filters, patterns, gradients or images.
 
-**This check is not in the app and in the SDK yet.** It is decided, and it comes with a newer `rev` of the SDK. Today, `cargo wasm` and the preview do not report it. Follow it now, so that your plugin still works then.
+The app, the preview and `cargo wasm` check it.
+
+**One part is not checked yet: the amount of an image.** Today, an image counts as 1. The rule below is decided, and it comes with a newer `rev` of the SDK. Follow it now, so that your plugin still works then.
 
 A short SVG can take very long to draw.
 One `<use>` draws another element again. When that element is a group of more `<use>`, the numbers multiply.
-So the app will not only look at the length of the SVG.
-It will count the **drawing amount**. This is an estimate of the time to draw. A plain element, such as a `<rect>` or a `<path>`, is 1.
-The app will not draw an SVG whose drawing amount is above 100,000.
+So the app does not only look at the length of the SVG.
+It counts the **drawing amount**. This is an estimate of the time to draw. A plain element, such as a `<rect>` or a `<path>`, is 1.
+The app does not draw an SVG whose drawing amount is above 100,000.
 
 The count goes like this.
 
@@ -173,7 +175,7 @@ The count goes like this.
 | `mask` | The amount of the `<mask>` and 1,000, each time. |
 | `filter` | The amount of the `<filter>` and 1,000, each time. |
 | `fill` or `stroke` with a `<pattern>` or a gradient | The amount of the `<pattern>` or of the gradient, times the amount of the element that uses it. A gradient with two stops is 3. |
-| An image as a `data:` URL | The number of its pixels divided by 400 and rounded up, each time it is drawn. |
+| An image as a `data:` URL | Not yet checked: the number of its pixels divided by 400 and rounded up, each time it is drawn. |
 
 What this means for you:
 
@@ -183,7 +185,7 @@ What this means for you:
 - You can use filters and masks **99 times** in one SVG, all together. An element with a filter and a mask counts twice.
 - With a clip path, the amount of the `<clipPath>` times the number of elements that use it must stay below about 2,500.
 - All the images of one SVG can have about 40 million pixels together, counted each time an image is drawn. That is two drawings of a 4096×4096 image, 38 of a 1024×1024 image, or about 600 of a 256×256 image.
-- The app reads the size of PNG, JPEG, WebP, GIF and BMP images. Any other `data:` value counts as a 4096×4096 image. An image above 4096×4096 pixels is not drawn.
+- The app will read the size of PNG, JPEG, WebP, GIF and BMP images. Any other `data:` value will count as a 4096×4096 image. An image above 4096×4096 pixels will not be drawn.
 - A reference that comes back to itself, and a chain of more than 100 references, are refused.
 - The count is an estimate on the safe side. It may refuse an SVG that would in fact draw fast.
 
@@ -204,7 +206,7 @@ What this means for you:
 | Skia can draw the SVG | yes, you see it | no |
 | Validation errors and panics | shows them | fails on a panic |
 | Fuel and memory limits | no | yes |
-| The drawing amount | not yet | not yet |
+| The drawing amount, without the amount of an image | yes, for the values on screen | yes, for the sets below |
 | The plugin file loads in the host of the app | no | yes |
 
 `cargo wasm` calls your drawing function with these sets of values:

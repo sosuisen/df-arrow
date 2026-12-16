@@ -30,7 +30,8 @@ The template has one sample: a star. Change it into your own drawing function.
 
    A window opens. The fields are on the right, and the picture is on the left.
    When you change a value, the picture is drawn again.
-   Change the shape of the window. The app stretches a picture in the same way.
+   Beside the label of a number, you see its range.
+   The line around the picture is its frame. Press "Stretch to the window" and change the shape of the window. The app stretches a picture in the same way.
 
 3. Change `src/lib.rs` into your own drawing function. Close the preview and run `cargo preview` again to see it.
 4. In `Cargo.toml`, change the `[package]` part: the name, the version, the authors and the license.

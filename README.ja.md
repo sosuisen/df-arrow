@@ -165,6 +165,78 @@ impl Draw for Star {
 プラグインを人に配る前に、[docs/rules.ja.md](docs/rules.ja.md)を読んでください。
 描画関数が守ること、アプリが断るもの、2つのコマンドが確かめることが書いてあります。
 
+## テンプレートの更新を取り込む
+
+テンプレートは、描画関数のAPIや決まりが変わると、変わります。
+いちばん大事なのは、`Cargo.toml`の、SDKの`rev`です。古いSDKでビルドしたプラグインは、新しいアプリで読み込めないことがあります。
+そのため、ときどき、テンプレートの更新を取り込みます。
+
+### だれのファイルか
+
+マージでは、ファイルが衝突することがあります。どちらの版を取るかは、次の表のとおりです。
+
+| ファイル | だれのものか | 衝突したとき |
+| --- | --- | --- |
+| `docs/rules.md`、`docs/rules.ja.md` | テンプレート | テンプレートの版を取ります。 |
+| `AGENTS.md` | テンプレート | テンプレートの版を取ります。自分のメモがあったときは、その後で、終わりに書き直します。 |
+| `.github/workflows/ci.yml` | テンプレート | テンプレートの版を取ります。 |
+| `tools/`、`.cargo/config.toml`、`rust-toolchain.toml` | テンプレート | テンプレートの版を取ります。 |
+| `install.sh`、`install.ps1`、`.gitignore` | テンプレート | テンプレートの版を取ります。 |
+| `src/` | あなた | 自分の版を残します。 |
+| `README.md`、`README.ja.md` | あなた | 自分の版を残します。 |
+| `LICENSE` | あなた | 自分の版を残します。 |
+| `Cargo.toml` | 両方 | 手で直します。自分の`[package]`の部分と、印のある場所に足した自分の依存を残します。そのほかは、3つの`rev`も含めて、テンプレートから取ります。 |
+| `Cargo.lock` | cargo | 手ではマージしません。どちらかの版を取り、`cargo check`を実行します。cargoが書き直します。 |
+
+マージでは、`--theirs`がテンプレート、`--ours`が自分のリポジトリです。
+
+```
+git checkout --theirs <file>    # テンプレートの版を取る
+git checkout --ours <file>      # 自分の版を残す
+git add <file>
+```
+
+### `git clone`で始めたリポジトリ
+
+リポジトリは、テンプレートと履歴を共有しています。先に、自分の変更をコミットします。
+
+```
+git fetch template
+git merge template/main
+```
+
+ほとんどのファイルは、そのままマージされます。
+`src/lib.rs`かREADMEのファイルが衝突したときは、テンプレートが見本を変えています。自分の版を残します。
+そのほかの衝突は、表のとおりに解決します。その後、ファイルごとに`git add`を実行し、`git commit`を実行します。
+
+マージの後に、確かめを実行します。CIと同じ確かめです。
+
+```
+cargo fmt --check
+cargo clippy --all-targets --features preview,wasm -- -D warnings
+cargo test
+cargo build --features preview --bin drawing-function-preview
+cargo wasm
+```
+
+更新の後にビルドか`cargo wasm`が失敗するときは、APIが変わっています。[docs/rules.ja.md](docs/rules.ja.md)の変わった所を読んで、描画関数を直します。
+
+### 「Use this template」のボタンで始めたリポジトリ
+
+リポジトリは、テンプレートと履歴を共有していません。次の手順が、1回だけ要ります。
+
+```
+git remote add template https://github.com/sosuisen/drawing-function-template.git
+git fetch template
+git merge --allow-unrelated-histories template/main
+```
+
+この最初のマージは、2つの側で中身の違うすべてのファイルで、衝突を知らせます。
+テンプレートだけが変えたファイルでも、同じです。Gitには、どちらが変えたのかが分かりません。
+すべての衝突を、表のとおりに解決します。`Cargo.toml`は、手で直します。その後、ファイルごとに`git add`を実行し、`git commit`を実行して、上の確かめを実行します。
+
+2回目からは、クローンで始めたリポジトリの手順で取り込めます。
+
 ## ライセンス
 
 MITです。[LICENSE](LICENSE)を見てください。別のライセンスにしたいときは、自分のプラグインのものに書き換えます。

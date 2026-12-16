@@ -293,3 +293,6 @@ Nothing checks these. You must look yourself.
 To move to a newer SDK, change the three `rev` values to the same new commit, and run `cargo test` and `cargo wasm`.
 Keep the three values the same.
 The [template repository](https://github.com/sosuisen/drawing-function-template) always has a `rev` that works.
+
+A new SDK often comes with new rules and new tools.
+So it is better to take in the whole update of the template. "Taking in updates of the template" in `AGENTS.md`, and in the README of the template repository, tells how.

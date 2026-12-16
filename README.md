@@ -165,6 +165,78 @@ You look at the result with `cargo preview`.
 Read [docs/rules.md](docs/rules.md) before you give your plugin to other people.
 It tells what a drawing function must do, what the app refuses, and what the two commands check.
 
+## Taking in updates of the template
+
+The template changes when the API of drawing functions or the rules change.
+The most important part is the `rev` of the SDK in `Cargo.toml`. A plugin that was built with an old SDK may not load in a newer app.
+So take in the updates of the template from time to time.
+
+### Whose file is it
+
+In a merge, a file may have a conflict. This table tells which version to take.
+
+| File | Whose | In a conflict |
+| --- | --- | --- |
+| `docs/rules.md`, `docs/rules.ja.md` | the template's | Take the version of the template. |
+| `AGENTS.md` | the template's | Take the version of the template. Then write your own notes again at its end, if you had some. |
+| `.github/workflows/ci.yml` | the template's | Take the version of the template. |
+| `tools/`, `.cargo/config.toml`, `rust-toolchain.toml` | the template's | Take the version of the template. |
+| `install.sh`, `install.ps1`, `.gitignore` | the template's | Take the version of the template. |
+| `src/` | yours | Keep your version. |
+| `README.md`, `README.ja.md` | yours | Keep your version. |
+| `LICENSE` | yours | Keep your version. |
+| `Cargo.toml` | shared | Edit it by hand. Keep your `[package]` part and your own dependencies at the marked place. Take the rest from the template, with the three `rev` values. |
+| `Cargo.lock` | cargo's | Do not merge it by hand. Take either side, and run `cargo check`. cargo writes it again. |
+
+In a merge, `--theirs` is the template and `--ours` is your repository.
+
+```
+git checkout --theirs <file>    # take the version of the template
+git checkout --ours <file>      # keep your version
+git add <file>
+```
+
+### A repository that started with `git clone`
+
+Your repository shares its history with the template. Commit your own changes first.
+
+```
+git fetch template
+git merge template/main
+```
+
+Most files merge by themselves.
+A conflict in `src/lib.rs` or in a README file means that the template changed its sample. Keep your version.
+Resolve the other conflicts by the table. Then run `git add` for each file and `git commit`.
+
+After the merge, run the checks. They are the checks of the CI.
+
+```
+cargo fmt --check
+cargo clippy --all-targets --features preview,wasm -- -D warnings
+cargo test
+cargo build --features preview --bin drawing-function-preview
+cargo wasm
+```
+
+When the build or `cargo wasm` fails after the update, the API changed. Read what changed in [docs/rules.md](docs/rules.md) and fix your drawing function.
+
+### A repository that started with the "Use this template" button
+
+Your repository shares no history with the template. You need these steps once.
+
+```
+git remote add template https://github.com/sosuisen/drawing-function-template.git
+git fetch template
+git merge --allow-unrelated-histories template/main
+```
+
+This first merge reports a conflict in every file that differs on the two sides.
+That is also true for files that only the template changed: Git cannot see who changed them.
+Resolve every conflict by the table, and edit `Cargo.toml` by hand. Then run `git add` for each file and `git commit`, and run the checks above.
+
+From the second time on, the steps of a cloned repository work.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). Change it for your own plugin if you want another license.

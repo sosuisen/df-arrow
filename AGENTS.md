@@ -106,7 +106,7 @@ Write the checks of the values and the drawing once, and call them from both fun
 
 These are the ones that agents break most. `docs/rules.md` has all of them.
 
-- Write code only in `src/`. Write the README files again for the plugin, in the way that "Write the README" tells. Do not change `tools/`, `.cargo/config.toml`, `rust-toolchain.toml`, `install.sh`, `install.ps1`, `.github/`, `docs/`, or the part of `Cargo.toml` below the line that says so.
+- Write code only in `src/`. Write the README files again for the plugin, in the way that "Write the README" tells. Except in "Taking in updates of the template", do not change `tools/`, `.cargo/config.toml`, `rust-toolchain.toml`, `install.sh`, `install.ps1`, `.github/`, `docs/`, or the part of `Cargo.toml` below the line that says so.
 - Try to work without a new dependency. If you need one, ask the developer first. Then add it only at the marked place under `[dependencies]` in `Cargo.toml`. It must build for `wasm32-unknown-unknown`. A plugin cannot read files, the network, the clock or the random numbers of the system.
 - The same values and the same frame size must always give the same SVG. Make random numbers only from the `Seed` field.
 - Never fail because of the frame size. Every width and height from 1 to 16384 must draw, also with fractions. Do not return a validation error for a frame. When the picture grows with the frame, keep the number of shapes and the length of the SVG under a fixed bound.
@@ -185,3 +185,95 @@ Do not copy the parts of the template README that tell how to use the template.
 Whenever you change a field, a range, a default, a label, a validation error, or how the figure changes with the frame size, change both README files in the same step.
 
 When you are done, tell the developer what you made, which checks passed, and what you could not check. Say that you wrote the two README files again, and ask the developer to read them. Do not run `install.sh` or `install.ps1` unless the developer asks: they copy a file into the folder of the app.
+
+## Taking in updates of the template
+
+Do this when the developer says "take in the template updates", or asks for a newer SDK.
+The template changes when the API of drawing functions or the rules change. The most important part is the `rev` of the SDK in `Cargo.toml`.
+This is the only task in which you change the files of the template. Change them only by the merge.
+
+### 1. Prepare
+
+1. Run `git status`. When there are changes that are not committed, stop and ask the developer.
+2. Run `git remote -v`. When there is no remote `template`, add it:
+
+   ```
+   git remote add template https://github.com/sosuisen/drawing-function-template.git
+   ```
+
+3. Run `git fetch template`.
+4. Look at what changed in the rules and in `Cargo.toml`. Keep it for your report.
+
+   ```
+   git diff HEAD template/main -- docs/rules.md Cargo.toml
+   ```
+
+5. Run `git merge-base HEAD template/main`. When it prints a commit, the history is shared. When it prints nothing and fails, the history is not shared: the repository started with the "Use this template" button.
+
+### 2. Merge
+
+When the history is shared:
+
+```
+git merge template/main
+```
+
+When the history is not shared:
+
+```
+git merge --allow-unrelated-histories template/main
+```
+
+The merge without a shared history reports a conflict in every file that differs on the two sides. That is also true for files that only the template changed. It happens once. Later merges are plain.
+
+### 3. Resolve each conflict
+
+In a merge, `--theirs` is the template and `--ours` is the repository of the developer.
+
+| File | Whose | In a conflict |
+| --- | --- | --- |
+| `docs/rules.md`, `docs/rules.ja.md` | the template's | Take the version of the template. |
+| `AGENTS.md` | the template's | Take the version of the template. Then write the notes of the developer again at its end, if there were some. |
+| `.github/workflows/ci.yml` | the template's | Take the version of the template. |
+| `tools/`, `.cargo/config.toml`, `rust-toolchain.toml` | the template's | Take the version of the template. |
+| `install.sh`, `install.ps1`, `.gitignore` | the template's | Take the version of the template. |
+| `src/` | the developer's | Keep the version of the developer. |
+| `README.md`, `README.ja.md` | the developer's | Keep the version of the developer. |
+| `LICENSE` | the developer's | Keep the version of the developer. |
+| `Cargo.toml` | shared | Edit it by hand. Keep the `[package]` part of the developer and their own dependencies at the marked place. Take the rest from the template, with the three `rev` values. |
+| `Cargo.lock` | cargo's | Do not merge it by hand. Take either side, and run `cargo check`. cargo writes it again. |
+
+```
+git checkout --theirs <file>    # take the version of the template
+git checkout --ours <file>      # keep the version of the developer
+git add <file>
+```
+
+- **Never overwrite `src/`, `README.md`, `README.ja.md` or `LICENSE` with the files of the template.** The template holds a sample, a star. The files of the developer are the real work.
+- A file that is in no row of the table: ask the developer.
+- For `Cargo.lock`, run `git checkout --theirs Cargo.lock`, then `cargo check`, then `git add Cargo.lock`.
+- After `Cargo.toml` is resolved, check that the three `rev` values are the same as in `template/main`, and that the name of the package is still the name of the developer.
+- When no conflict is left, run `git commit --no-edit`. Do not push unless the developer asks.
+
+### 4. Check
+
+Run the checks of the CI, in this order.
+
+```
+cargo fmt --check
+cargo clippy --all-targets --features preview,wasm -- -D warnings
+cargo test
+cargo build --features preview --bin drawing-function-preview
+cargo wasm
+```
+
+When the build, a test or `cargo wasm` fails after the update, the API changed. Read `docs/rules.md` again from start to end, and fix the drawing function in `src/`. When the fix changes the picture or the fields, follow the rule of `plugin_version`, and change both README files.
+
+### 5. Report
+
+Tell the developer:
+
+- the old and the new `rev`,
+- what changed in `docs/rules.md`, in a few sentences, and whether the drawing function needs a change because of it,
+- which files had a conflict, and which version you took for each,
+- which checks passed, and what you could not check.

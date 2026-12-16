@@ -293,3 +293,6 @@ SVGで、`<use>`、クリップパス、マスク、フィルター、パター�
 新しいSDKに移るには、3つの`rev`を、同じ新しいコミットに変え、`cargo test`と`cargo wasm`を実行します。
 3つの値は、いつも同じにします。
 [テンプレートのリポジトリ](https://github.com/sosuisen/drawing-function-template)には、いつも、動く`rev`が書いてあります。
+
+新しいSDKには、新しい決まりと新しい道具が付いてくることが多いです。
+そのため、テンプレートの更新をまるごと取り込むほうが、確かです。手順は、`AGENTS.md`の「Taking in updates of the template」と、テンプレートのリポジトリのREADMEの「テンプレートの更新を取り込む」にあります。

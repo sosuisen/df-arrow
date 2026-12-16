@@ -1183,7 +1183,7 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 [[package]]
 name = "drawing-function-api"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=2b945d16d1e56335717262d94fe5674d59f862bc#2b945d16d1e56335717262d94fe5674d59f862bc"
+source = "git+https://github.com/sosuisen/sss-zine?rev=3f9e988682eba9d3f05e90f88ac38c147143041d#3f9e988682eba9d3f05e90f88ac38c147143041d"
 dependencies = [
  "quick-xml 0.42.0",
 ]
@@ -1191,7 +1191,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-build"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=2b945d16d1e56335717262d94fe5674d59f862bc#2b945d16d1e56335717262d94fe5674d59f862bc"
+source = "git+https://github.com/sosuisen/sss-zine?rev=3f9e988682eba9d3f05e90f88ac38c147143041d#3f9e988682eba9d3f05e90f88ac38c147143041d"
 dependencies = [
  "drawing-function-api",
  "drawing-function-host",
@@ -1202,7 +1202,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-host"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=2b945d16d1e56335717262d94fe5674d59f862bc#2b945d16d1e56335717262d94fe5674d59f862bc"
+source = "git+https://github.com/sosuisen/sss-zine?rev=3f9e988682eba9d3f05e90f88ac38c147143041d#3f9e988682eba9d3f05e90f88ac38c147143041d"
 dependencies = [
  "drawing-function-api",
  "serde",
@@ -1214,7 +1214,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-preview"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=2b945d16d1e56335717262d94fe5674d59f862bc#2b945d16d1e56335717262d94fe5674d59f862bc"
+source = "git+https://github.com/sosuisen/sss-zine?rev=3f9e988682eba9d3f05e90f88ac38c147143041d#3f9e988682eba9d3f05e90f88ac38c147143041d"
 dependencies = [
  "drawing-function-api",
  "drawing-function-sdk",
@@ -1224,7 +1224,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-sdk"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=2b945d16d1e56335717262d94fe5674d59f862bc#2b945d16d1e56335717262d94fe5674d59f862bc"
+source = "git+https://github.com/sosuisen/sss-zine?rev=3f9e988682eba9d3f05e90f88ac38c147143041d#3f9e988682eba9d3f05e90f88ac38c147143041d"
 dependencies = [
  "drawing-function-api",
  "drawing-function-sdk-macros",
@@ -1234,7 +1234,7 @@ dependencies = [
 [[package]]
 name = "drawing-function-sdk-macros"
 version = "0.0.0"
-source = "git+https://github.com/sosuisen/sss-zine?rev=2b945d16d1e56335717262d94fe5674d59f862bc#2b945d16d1e56335717262d94fe5674d59f862bc"
+source = "git+https://github.com/sosuisen/sss-zine?rev=3f9e988682eba9d3f05e90f88ac38c147143041d#3f9e988682eba9d3f05e90f88ac38c147143041d"
 dependencies = [
  "drawing-function-api",
  "proc-macro2",

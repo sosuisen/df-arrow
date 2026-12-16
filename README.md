@@ -46,6 +46,14 @@ The template has one sample: a star. Change it into your own drawing function.
    The first run takes a few minutes.
 
 6. Copy the plugin file into the plugin folder of sss-zine.
+   There are two ways.
+
+   To copy it from the preview window, press **Export** at the top of the right column.
+   The preview runs `cargo wasm` and copies the file into `.sss-zine/drawing-functions` in your home folder.
+   Write a subfolder in the entry at the left of the button to copy the file under it. The folder of the destination is shown under the entry.
+   When it ends, the window shows the place of the copied file, or the reason of the failure. The output of `cargo wasm` goes to the terminal that started the preview.
+
+   To copy it from a terminal, use the script.
 
    ```
    ./install.sh            # macOS and Linux

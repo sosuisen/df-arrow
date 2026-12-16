@@ -4,6 +4,25 @@ This repository makes one **drawing function** for the app sss-zine.
 A drawing function is a plugin written in Rust. It takes a few values from the user of the app and returns a figure as an SVG text.
 You help the developer of this repository to write it.
 
+## How the repository starts
+
+A new drawing function starts as a clone of the template, not from the "Use this template" button of GitHub and not from a fork.
+A clone shares its history with the template, so later updates of the template merge cleanly.
+
+When the developer asks you to start a new drawing function, give them these steps. `<name>` is the name of the drawing function, and `<url>` is the URL of their new repository.
+
+```
+git clone https://github.com/sosuisen/drawing-function-template.git <name>
+cd <name>
+git remote rename origin template
+git remote add origin <url>
+git push -u origin main
+```
+
+- The new repository must be empty: no README, no `.gitignore`, no license, so it has no commits.
+- Do not push unless the developer asks.
+- Run `git remote -v` when you are not sure. In a repository that started in this way, `template` is the template and `origin` is the repository of the developer.
+
 ## Before you write code
 
 1. Read `docs/rules.md` from start to end. It is the specification. Everything that the app refuses is in it. A Japanese copy is in `docs/rules.ja.md`.

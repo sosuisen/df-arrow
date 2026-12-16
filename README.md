@@ -21,7 +21,32 @@ The template has one sample: a star. Change it into your own drawing function.
 
 ## Start
 
-1. On GitHub, press **Use this template** and make your own repository. Clone it.
+1. Clone the template into a folder with the name of your drawing function. Write that name in place of `<name>`.
+
+   ```
+   git clone https://github.com/sosuisen/drawing-function-template.git <name>
+   cd <name>
+   ```
+
+   Then give the template the remote name `template`.
+
+   ```
+   git remote rename origin template
+   ```
+
+   On GitHub, make a new empty repository for your drawing function. Do not add a README, a `.gitignore` or a license there: the repository must have no commits.
+   Then push to it. Write its URL in place of `<url>`.
+
+   ```
+   git remote add origin <url>
+   git push -u origin main
+   ```
+
+   Do not start with the **Use this template** button of GitHub, and do not fork.
+   A repository made with the button shares no history with the template. Then the first merge of an update of the template gives a conflict in every file that differs.
+   One account can fork a repository only once, so a fork gives you only one drawing function.
+   A clone keeps the history. "Taking in updates of the template" tells how to get the later changes.
+
 2. Open the preview of the sample.
 
    ```

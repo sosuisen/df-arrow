@@ -6,9 +6,9 @@ This document tells what the author of a drawing function must follow.
 Do not change this file in your own repository. It is here for you to read.
 
 The source of these rules is the API document of sss-zine:
-<https://github.com/sosuisen/sss-zine/blob/690ef2df6204879819bb8d59d66945331b8ed8c9/docs/drawing-function-api.md> (in Japanese).
+<https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/drawing-function-api.md> (in Japanese).
 This document takes from it the rules that matter to an author.
-It was taken from commit `690ef2d` of sss-zine.
+It was taken from commit `f56a7e4` of sss-zine.
 When the two differ, the API document is right.
 
 ## Words

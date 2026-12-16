@@ -6,9 +6,9 @@
 自分のリポジトリでは、このファイルを変えないでください。読むための文書です。
 
 決まりの正本は、sss-zineのAPIの文書です。
-<https://github.com/sosuisen/sss-zine/blob/690ef2df6204879819bb8d59d66945331b8ed8c9/docs/drawing-function-api.md>
+<https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/drawing-function-api.md>
 この文書は、そこから、作者に関わる決まりを取り出したものです。
-sss-zineのコミット`690ef2d`から取り出しました。
+sss-zineのコミット`f56a7e4`から取り出しました。
 2つが食い違うときは、APIの文書が正しいです。
 
 ## 言葉

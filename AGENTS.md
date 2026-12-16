@@ -114,7 +114,7 @@ These are the ones that agents break most. `docs/rules.md` has all of them.
 - The default values must draw a figure. They must not give a validation error.
 - The root `<svg>` needs `width`, `height` and `viewBox`.
 - The app draws with Skia. Do not use `<text>`, a `<style>` element, markers or `<symbol>`. Write `xlink:href` on `<use>`, never a plain `href`.
-- Keep the SVG small. Its length must stay under 1MiB and its **drawing amount** under 100,000. Read "The drawing amount" in `docs/rules.md` before you use `<use>`, clip paths, masks, filters, patterns, gradients or images. Draw plain paths when you can. No command checks the drawing amount yet, so count it yourself and tell the developer the number.
+- Keep the SVG small. Its length must stay under 1MiB and its **drawing amount** under 100,000. Read "The drawing amount" in `docs/rules.md` before you use `<use>`, clip paths, masks, filters, patterns, gradients or images. Draw plain paths when you can. `cargo wasm` and the preview check the drawing amount, but only for the values that they draw. When the amount grows with a value or with the frame size, think about the largest case yourself.
 - Keep the work of one call small. A call that runs too long or uses more than 64MiB fails in the app. Do not write loops whose length depends on a value without a `max`.
 - Do not panic. Do not use `unwrap` on a value that can fail with the values of the user.
 - Do not write a coordinate that is infinite or NaN into the SVG. Check every division by a value of the user.

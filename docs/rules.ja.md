@@ -127,6 +127,7 @@ impl Draw for Star {
 
 アプリは、描画関数に、枠の大きさを渡します。
 これを使うと、枠の形に合わせて描けます。横長の枠でも、丸を丸のまま描けます。大きな枠でも、線の太さを同じに保てます。
+この決まりの理由は、sss-zineの2つの文書にあります。[ADR 018](https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/adr/adr-018-frame-size-for-drawing-functions.md)と[ADR 019](https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/adr/adr-019-rotation-and-frames-in-hundredths-of-a-pixel.md)です。
 
 `Frame`は、3つの数を返します。
 

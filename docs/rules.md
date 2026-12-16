@@ -127,6 +127,7 @@ impl Draw for Star {
 
 The app passes the frame size to your drawing function.
 With it, you can draw for the shape of the frame. A circle can stay round in a wide frame. A line can keep its width in a large frame.
+The reasons of these rules are in two documents of sss-zine: [ADR 018](https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/adr/adr-018-frame-size-for-drawing-functions.md) and [ADR 019](https://github.com/sosuisen/sss-zine/blob/f56a7e4017d4cea25b4769c23c3a4c7ccf41f817/docs/adr/adr-019-rotation-and-frames-in-hundredths-of-a-pixel.md) (in Japanese).
 
 `Frame` gives three numbers.
 

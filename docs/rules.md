@@ -6,11 +6,10 @@ This document tells what the author of a drawing function must follow.
 Do not change this file in your own repository. It is here for you to read.
 
 The source of these rules is the API document of sss-zine:
-<https://github.com/sosuisen/sss-zine/blob/bb2eac416b1b651aaf1dd719108bba5df5e7506b/docs/drawing-function-api.md> (in Japanese).
+<https://github.com/sosuisen/sss-zine/blob/2b945d16d1e56335717262d94fe5674d59f862bc/docs/drawing-function-api.md> (in Japanese).
 This document takes from it the rules that matter to an author.
-It was taken from commit `bb2eac4` of sss-zine.
+It was taken from commit `2b945d1` of sss-zine.
 When the two differ, the API document is right.
-The amount of an image in "The drawing amount" is not in that API document yet. It was taken from ADR 016 of sss-zine, which the app will follow.
 
 ## Words
 
@@ -156,8 +155,6 @@ This matters when your SVG uses `<use>`, clip paths, masks, filters, patterns, g
 
 The app, the preview and `cargo wasm` check it.
 
-**One part is not checked yet: the amount of an image.** Today, an image counts as 1. The rule below is decided, and it comes with a newer `rev` of the SDK. Follow it now, so that your plugin still works then.
-
 A short SVG can take very long to draw.
 One `<use>` draws another element again. When that element is a group of more `<use>`, the numbers multiply.
 So the app does not only look at the length of the SVG.
@@ -175,7 +172,7 @@ The count goes like this.
 | `mask` | The amount of the `<mask>` and 1,000, each time. |
 | `filter` | The amount of the `<filter>` and 1,000, each time. |
 | `fill` or `stroke` with a `<pattern>` or a gradient | The amount of the `<pattern>` or of the gradient, times the amount of the element that uses it. A gradient with two stops is 3. |
-| An image as a `data:` URL | Not yet checked: the number of its pixels divided by 400 and rounded up, each time it is drawn. |
+| An image as a `data:` URL | The number of its pixels divided by 400 and rounded up, each time it is drawn. |
 
 What this means for you:
 
@@ -185,7 +182,7 @@ What this means for you:
 - You can use filters and masks **99 times** in one SVG, all together. An element with a filter and a mask counts twice.
 - With a clip path, the amount of the `<clipPath>` times the number of elements that use it must stay below about 2,500.
 - All the images of one SVG can have about 40 million pixels together, counted each time an image is drawn. That is two drawings of a 4096×4096 image, 38 of a 1024×1024 image, or about 600 of a 256×256 image.
-- The app will read the size of PNG, JPEG, WebP, GIF and BMP images. Any other `data:` value will count as a 4096×4096 image. An image above 4096×4096 pixels will not be drawn.
+- The app reads the size of PNG, JPEG, WebP, GIF and BMP images. Any other `data:` value counts as a 4096×4096 image. An image above 4096×4096 pixels is not drawn.
 - A reference that comes back to itself, and a chain of more than 100 references, are refused.
 - The count is an estimate on the safe side. It may refuse an SVG that would in fact draw fast.
 
@@ -206,7 +203,7 @@ What this means for you:
 | Skia can draw the SVG | yes, you see it | no |
 | Validation errors and panics | shows them | fails on a panic |
 | Fuel and memory limits | no | yes |
-| The drawing amount, without the amount of an image | yes, for the values on screen | yes, for the sets below |
+| The drawing amount | yes, for the values on screen | yes, for the sets below |
 | The plugin file loads in the host of the app | no | yes |
 
 `cargo wasm` calls your drawing function with these sets of values:

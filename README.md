@@ -42,8 +42,7 @@ The template has one sample: a star. Change it into your own drawing function.
    git push -u origin main
    ```
 
-   Do not start with the **Use this template** button of GitHub, and do not fork.
-   A repository made with the button shares no history with the template. Then the first merge of an update of the template gives a conflict in every file that differs.
+   Do not fork.
    One account can fork a repository only once, so a fork gives you only one drawing function.
    A clone keeps the history. "Taking in updates of the template" tells how to get the later changes.
 
@@ -196,9 +195,9 @@ git checkout --ours <file>      # keep your version
 git add <file>
 ```
 
-### A repository that started with `git clone`
+### The steps
 
-Your repository shares its history with the template. Commit your own changes first.
+Your repository shares its history with the template, because it started as a clone. Commit your own changes first.
 
 ```
 git fetch template
@@ -220,22 +219,6 @@ cargo wasm
 ```
 
 When the build or `cargo wasm` fails after the update, the API changed. Read what changed in [docs/rules.md](docs/rules.md) and fix your drawing function.
-
-### A repository that started with the "Use this template" button
-
-Your repository shares no history with the template. You need these steps once.
-
-```
-git remote add template https://github.com/sosuisen/drawing-function-template.git
-git fetch template
-git merge --allow-unrelated-histories template/main
-```
-
-This first merge reports a conflict in every file that differs on the two sides.
-That is also true for files that only the template changed: Git cannot see who changed them.
-Resolve every conflict by the table, and edit `Cargo.toml` by hand. Then run `git add` for each file and `git commit`, and run the checks above.
-
-From the second time on, the steps of a cloned repository work.
 
 ## License
 

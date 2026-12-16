@@ -6,7 +6,7 @@ You help the developer of this repository to write it.
 
 ## How the repository starts
 
-A new drawing function starts as a clone of the template, not from the "Use this template" button of GitHub and not from a fork.
+A new drawing function starts as a clone of the template, not from a fork.
 A clone shares its history with the template, so later updates of the template merge cleanly.
 
 When the developer asks you to start a new drawing function, give them these steps. `<name>` is the name of the drawing function, and `<url>` is the URL of their new repository.
@@ -208,23 +208,11 @@ This is the only task in which you change the files of the template. Change them
    git diff HEAD template/main -- docs/rules.md Cargo.toml
    ```
 
-5. Run `git merge-base HEAD template/main`. When it prints a commit, the history is shared. When it prints nothing and fails, the history is not shared: the repository started with the "Use this template" button.
-
 ### 2. Merge
-
-When the history is shared:
 
 ```
 git merge template/main
 ```
-
-When the history is not shared:
-
-```
-git merge --allow-unrelated-histories template/main
-```
-
-The merge without a shared history reports a conflict in every file that differs on the two sides. That is also true for files that only the template changed. It happens once. Later merges are plain.
 
 ### 3. Resolve each conflict
 

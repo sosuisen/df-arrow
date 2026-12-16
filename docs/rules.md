@@ -121,7 +121,7 @@ The app draws the SVG with the Skia library. Skia does not draw everything that 
 - The root element `<svg>` needs `width` and `height`: plain numbers above 0, without a unit.
 - The root element needs a `viewBox`. Without it, the figure does not stretch.
 - **The app does not keep the ratio of the picture.** It stretches the `viewBox` to the frame of the figure, and the user can give the frame any shape. `preserveAspectRatio` is not read. The preview keeps the ratio at first. Press "Stretch to the window" in the preview, and look at your picture in a wide and in a tall window.
-- Files and URLs outside the SVG are not read. An image inside the SVG, as a `data:` URL, is drawn by the app. The preview does not draw it yet.
+- Files and URLs outside the SVG are not read. An image inside the SVG, as a `data:` URL, is drawn by the app and by the preview. Write `xlink:href` on `<image>`, never a plain `href`.
 - Do not write a coordinate that is infinite or NaN. Take care when you divide by a value of the user.
 
 Skia does not draw these. They are not errors; they are only missing in the picture.

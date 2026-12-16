@@ -36,7 +36,7 @@ There is no text field and no on/off field. For on/off, use a choice with two va
 
 These are the ones that agents break most. `docs/rules.md` has all of them.
 
-- Write code only in `src/`. Do not change `tools/`, `.cargo/config.toml`, `rust-toolchain.toml`, `install.sh`, `install.ps1`, `.github/`, `docs/`, or the part of `Cargo.toml` below the line that says so.
+- Write code only in `src/`. Write the README files again for the plugin, in the way that "Write the README" tells. Do not change `tools/`, `.cargo/config.toml`, `rust-toolchain.toml`, `install.sh`, `install.ps1`, `.github/`, `docs/`, or the part of `Cargo.toml` below the line that says so.
 - Try to work without a new dependency. If you need one, ask the developer first. Then add it only at the marked place under `[dependencies]` in `Cargo.toml`. It must build for `wasm32-unknown-unknown`. A plugin cannot read files, the network, the clock or the random numbers of the system.
 - The same values must always give the same SVG. Make random numbers only from the `Seed` field.
 - The default values must draw a figure. They must not give a validation error.
@@ -66,4 +66,47 @@ cargo wasm
 - `cargo preview` opens a window. You cannot look at it, so ask the developer to run it and to tell you what the picture looks like. Ask them to try the smallest and the largest values. Ask them to press "Stretch to the window" and to try a wide and a tall window.
 - `cargo wasm` changes one field at a time. Think about values that only fail together, and test them yourself.
 
-When you are done, tell the developer what you made, which checks passed, and what you could not check. Do not run `install.sh` or `install.ps1` unless the developer asks: they copy a file into the folder of the app.
+## Write the README
+
+`README.md` and `README.ja.md` of the template tell how to use the template. They do not fit the plugin.
+When the code passes the checks, write both files again. They are the specification of the drawing function for the people who use it.
+`README.md` is in English. `README.ja.md` is in Japanese. Both tell the same things.
+
+Write these parts, in this order.
+
+1. **The title.** The name of the drawing function. In `README.ja.md`, use the Japanese name.
+2. **A link to the other file.** `[日本語](README.ja.md)` in `README.md`, and `[English](README.md)` in `README.ja.md`.
+3. **What it draws.** Say that it is a drawing function for [sss-zine](https://github.com/sosuisen/sss-zine). Then tell in one or two sentences what the figure is.
+   When the name and the labels are not in English, `README.md` also tells the name in the menu of the app and the language of the labels.
+4. **Fields.** A table with one row for each field, in the order of the arguments struct.
+
+   | Column | What to write |
+   | --- | --- |
+   | Label | The label that the user of the app reads. Do not translate it. |
+   | Field | The name of the field in the code, in backticks. |
+   | Range | For a number: the smallest and the largest value. For a choice: the name of each variant in backticks. In `README.ja.md`, write the label of each variant before its name. For a color: "a color". For a seed: "a whole number". |
+   | Default | The default value. For a choice: the name of the variant. For a color: the 8 hex digits. |
+   | Meaning | What the value changes in the figure, and its unit. One or two short sentences. |
+
+5. **Values that do not work together.** If the function has validation errors, list each one under the table: which values, and the message. Leave this part out when there is none.
+6. **How the figure looks when it is stretched.** The app stretches the figure to its frame. Tell what a wide frame and a tall frame do to the figure.
+7. **Build and install.** Say that Rust, installed with rustup, is needed. Then give this list of commands, with the name of your plugin file:
+
+   ```
+   cargo preview           # open a window that draws the figure
+   cargo test              # run the tests
+   cargo wasm              # build and check dist/<name>.wasm
+   ./install.sh            # macOS and Linux: copy the plugin file into the app
+   .\install.ps1           # Windows: copy the plugin file into the app
+   ```
+
+   In `README.ja.md`, write the comments of the commands in Japanese.
+   Say that sss-zine must be started again after the file is copied.
+   Link to the rules: `docs/rules.md` in `README.md`, `docs/rules.ja.md` in `README.ja.md`.
+8. **License.** The license of `[package]` in `Cargo.toml`, and a link to `LICENSE`.
+
+Take every label, name, range and default from the code. Do not write them from memory.
+Do not copy the parts of the template README that tell how to use the template.
+Whenever you change a field, a range, a default, a label or a validation error, change both README files in the same step.
+
+When you are done, tell the developer what you made, which checks passed, and what you could not check. Say that you wrote the two README files again, and ask the developer to read them. Do not run `install.sh` or `install.ps1` unless the developer asks: they copy a file into the folder of the app.

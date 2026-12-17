@@ -83,7 +83,7 @@ enum Outline {
 | `i32` | a whole number | `min`, `max`, `default` | From `min` to `max`. |
 | `f64` | a number | `min`, `max`, `default` | From `min` to `max`. Never infinite, never NaN. |
 | an enum with `#[derive(Choice)]` | one of a list | `default`, a variant of the enum | One of the variants. Each variant has `#[label("...")]`. |
-| `Color` | a color | `default`, 6 hex digits | Red, green and blue, two digits each, without `#`. `ff0000` is red. |
+| `Color` | a color | `default`, 6 hex digits | Red, green and blue, two digits each, without `#`. `ff0000` is red. Capital and small letters mean the same. |
 | `Seed` | a whole number and a button for a random one | `default`, may be left out | Any `u32`. Without a default, the app puts a random value. |
 
 - `min` must not be above `max`. `default` must be from `min` to `max`.

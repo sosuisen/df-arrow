@@ -25,7 +25,7 @@ pub struct Star {
     depth: f64,
     #[field(label = "Outline", default = Outline::None)]
     outline: Outline,
-    #[field(label = "Color", default = "ffcc00ff")]
+    #[field(label = "Color", default = "ffcc00")]
     fill: Color,
     #[field(label = "Wobble", min = 0.0, max = 1.0, default = 0.0)]
     wobble: f64,
@@ -103,17 +103,11 @@ impl Star {
             Outline::Thin => r##" stroke="#000000" stroke-width="1""##.to_owned(),
             Outline::Thick => r##" stroke="#000000" stroke-width="3""##.to_owned(),
         };
-        let Color {
-            red,
-            green,
-            blue,
-            opacity,
-        } = self.fill;
+        let fill = self.fill.hex();
 
         // The root element needs `width`, `height` and `viewBox`.
         format!(
-            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><path d="{path}Z" fill="#{red:02x}{green:02x}{blue:02x}" fill-opacity="{:.3}" stroke-linejoin="round"{stroke}/></svg>"##,
-            f64::from(opacity) / 255.
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><path d="{path}Z" fill="#{fill}" stroke-linejoin="round"{stroke}/></svg>"##
         )
     }
 }
@@ -150,7 +144,7 @@ mod tests {
             points: 5,
             depth: 0.5,
             outline: Outline::None,
-            fill: Color::parse("ffcc00ff").unwrap(),
+            fill: Color::parse("ffcc00").unwrap(),
             wobble: 0.,
             seed: Seed(1),
         }

@@ -55,8 +55,8 @@ The template has one sample: a star. Change it into your own drawing function.
    A window opens. The fields are on the right, and the picture is on the left.
    When you change a value, the picture is drawn again.
    Beside the label of a number, you see its range.
-   The line around the picture is its frame. Press "Stretch to the window" and drag the handles on the right side, the bottom side and the bottom right corner of the frame. The size of the frame shows under it.
-   With "Keep the ratio", the preview passes no frame size to your drawing function. With "Stretch to the window", it passes the size of the frame as the frame size. The frame starts as large as the drawing area. The window does not change it, unless the drawing area becomes smaller than the frame.
+   The line around the picture is its frame. Press "Free size" and drag the handles on the right side, the bottom side and the bottom right corner of the frame. The size of the frame shows under it.
+   With "Keep the ratio", the preview passes no frame size to your drawing function. With "Free size", it passes the size of that frame. Each time you choose "Free size", the frame starts as large as the drawing area. The window does not change it, unless the drawing area becomes smaller than the frame.
    The outline of the sample star keeps its width when the frame changes.
 
 3. Change `src/lib.rs` into your own drawing function. Close the preview and run `cargo preview` again to see it.

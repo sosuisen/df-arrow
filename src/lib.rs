@@ -6,10 +6,12 @@
 use std::f64::consts::TAU;
 use std::fmt::Write;
 
-use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Seed, export};
+use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Message, Seed, export};
 
 // The fields of this struct are the fields that the app shows, in this order.
 // `name` and `description` are what a user of the app reads.
+// Give each label in English and in Japanese. The app shows the one of its
+// language.
 // Raise `plugin_version` when you change the fields or the picture of a
 // plugin that people already use.
 #[derive(Arguments)]
@@ -19,27 +21,37 @@ use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Seed,
     plugin_version = 1
 )]
 pub struct Star {
-    #[field(label = "Points", min = 3, max = 20, default = 5)]
+    #[field(label(en = "Points", ja = "頂点の数"), min = 3, max = 20, default = 5)]
     points: i32,
-    #[field(label = "Depth", min = 0.1, max = 0.9, default = 0.5)]
+    #[field(
+        label(en = "Depth", ja = "へこみ"),
+        min = 0.1,
+        max = 0.9,
+        default = 0.5
+    )]
     depth: f64,
-    #[field(label = "Outline", default = Outline::None)]
+    #[field(label(en = "Outline", ja = "線"), default = Outline::None)]
     outline: Outline,
-    #[field(label = "Color", default = "ffcc00")]
+    #[field(label(en = "Color", ja = "色"), default = "ffcc00")]
     fill: Color,
-    #[field(label = "Wobble", min = 0.0, max = 1.0, default = 0.0)]
+    #[field(
+        label(en = "Wobble", ja = "ゆらぎ"),
+        min = 0.0,
+        max = 1.0,
+        default = 0.0
+    )]
     wobble: f64,
-    #[field(label = "Seed", default = 1)]
+    #[field(label(en = "Seed", ja = "シード"), default = 1)]
     seed: Seed,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Choice)]
 enum Outline {
-    #[label("None")]
+    #[label(en = "None", ja = "なし")]
     None,
-    #[label("Thin")]
+    #[label(en = "Thin", ja = "細い")]
     Thin,
-    #[label("Thick")]
+    #[label(en = "Thick", ja = "太い")]
     Thick,
 }
 
@@ -76,7 +88,9 @@ impl Star {
         if self.wobble > 0. && self.points > 12 {
             return Err(Invalid::field(
                 Self::FIELD.wobble,
-                "A star with more than 12 points cannot wobble.",
+                Message::new()
+                    .en("A star with more than 12 points cannot wobble.")
+                    .ja("頂点が12より多い星は、ゆらせません。"),
             ));
         }
         Ok(())

@@ -10,14 +10,17 @@ use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Messa
 
 // The fields of this struct are the fields that the app shows, in this order.
 // `name` and `description` are what a user of the app reads.
-// Give each label in English and in Japanese. The app shows the one of its
-// language.
+// Give the name, the description and each label in English and in Japanese.
+// The app shows the one of its language.
 // Raise `plugin_version` when you change the fields or the picture of a
 // plugin that people already use.
 #[derive(Arguments)]
 #[drawing_function(
-    name = "Star",
-    description = "Draws a star. Choose the number of its points.",
+    name(en = "Star", ja = "星"),
+    description(
+        en = "Draws a star. Choose the number of its points.",
+        ja = "星を描きます。頂点の数を選べます。"
+    ),
     plugin_version = 1
 )]
 pub struct Star {

@@ -406,7 +406,7 @@ mod tests {
     #[test]
     fn every_mix_of_extreme_values_gives_a_small_finite_picture() {
         for border_style in BORDER_STYLES {
-            for border_width in [0.5, 16., 40.] {
+            for border_width in [0.5, 40., 10000.] {
                 for corner_rounding in [0., 0.01, 0.5, 1.] {
                     for (wobble, width_wobble) in [(0., 0.), (0., 1.), (1., 0.), (1., 1.)] {
                         for (head_width, head_height) in HEADS {
@@ -542,8 +542,9 @@ mod tests {
             for border_style in BORDER_STYLES {
                 for border_width in [0.5, 40., 10000.] {
                     for corner_rounding in [0., 0.5, 1.] {
-                        for (wobble, (head_width, head_height)) in
-                            [0., 1.].into_iter().zip(HEADS).chain([(1., HEADS[2])])
+                        for (wobble, (head_width, head_height)) in [0., 1.]
+                            .into_iter()
+                            .flat_map(|wobble| HEADS.map(|head| (wobble, head)))
                         {
                             let arrow = Arrow {
                                 head_width,

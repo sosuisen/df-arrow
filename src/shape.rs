@@ -150,6 +150,9 @@ impl Corner {
     fn on_arc(&self, part: f64, depth: f64) -> Point {
         let radius = (self.radius - depth).max(0.);
         let center = sum(self.vertex, self.mitre, depth + radius);
+        if radius <= 0. {
+            return center;
+        }
         let angle = self.start + self.turn * part;
         Point {
             x: center.x + radius * angle.cos(),

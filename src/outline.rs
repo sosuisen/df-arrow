@@ -15,7 +15,6 @@ const PIECES: usize = PIECES_PER_SIDE * CORNERS;
 const SAMPLES_PER_PIECE: usize = 40;
 const SAMPLES_PER_SIDE: usize = SAMPLES_PER_PIECE * PIECES_PER_SIDE;
 const SAMPLES: usize = SAMPLES_PER_PIECE * PIECES;
-const MOST_MARKS: f64 = 4000.;
 
 pub struct Outline {
     arrow: Arrow,
@@ -230,8 +229,8 @@ impl Outline {
 }
 
 impl Ruler {
-    pub fn marks(&self, wanted: f64) -> Vec<f64> {
-        let wanted = wanted.max(self.length() / MOST_MARKS);
+    pub fn marks(&self, wanted: f64, most: f64) -> Vec<f64> {
+        let wanted = wanted.max(self.length() / most);
         (0..CORNERS)
             .flat_map(|side| {
                 let (start, end) = (self.corner(side), self.corner(side + 1));
@@ -388,9 +387,9 @@ mod tests {
         );
     }
 
-    // ゆらぎが最大のとき、輪郭は元の矢印の内側にあり、へこみは軸の太さの1割までである。
+    // ゆらぎが最大のとき、軸の上の辺と頭の付け根の段は、元の矢印の内側にあり、へこみは軸の太さの1割までである。
     #[test]
-    fn outline_with_full_wobble_stays_between_the_dent_limit_and_the_arrow() {
+    fn full_wobble_dents_the_upper_shaft_and_the_step_by_at_most_a_tenth_of_the_shaft() {
         for seed in 0..100 {
             let outline = outline(0., 1., seed);
             let depths: Vec<f64> = (0..=600)
@@ -422,7 +421,7 @@ mod tests {
             let outline = outline(rounding, wobble, 42);
             let ruler = outline.ruler(0.);
             let angles: Vec<f64> = ruler
-                .marks(7.)
+                .marks(7., 4000.)
                 .iter()
                 .map(|mark| ruler.angle_at(*mark))
                 .collect();
@@ -438,7 +437,7 @@ mod tests {
     #[test]
     fn marks_have_about_the_wanted_gap_on_every_side() {
         let ruler = outline_in(800., 400., 0., 0., 1).ruler(0.);
-        let mut marks = ruler.marks(4.);
+        let mut marks = ruler.marks(4., 4000.);
         marks.push(ruler.length());
 
         assert!(
@@ -452,7 +451,9 @@ mod tests {
     #[test]
     fn marks_of_the_largest_frame_stay_under_the_limit() {
         for (width, height) in [(16384., 16384.), (16384., 1.), (1., 16384.)] {
-            let marks = outline_in(width, height, 0., 0., 1).ruler(0.).marks(0.01);
+            let marks = outline_in(width, height, 0., 0., 1)
+                .ruler(0.)
+                .marks(0.01, 4000.);
 
             assert!((3900..=4010).contains(&marks.len()));
         }

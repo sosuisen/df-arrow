@@ -1,16 +1,16 @@
-use std::f64::consts::TAU;
-use std::fmt::Write;
-
-use crate::curve::{Point, step_to, trace};
+use crate::curve::{Point, push_number, step_to, trace};
 use crate::noise::Noise;
 use crate::outline::Outline;
 use crate::random::Random;
+use std::f64::consts::TAU;
 
 const THINNEST: f64 = 0.2;
 const RANGE_SAMPLES: i32 = 360;
 const DASH_PERIOD: f64 = 5.;
 const DASH_PART: f64 = 0.6;
 const DOT_PERIOD: f64 = 2.;
+const MOST_DASHES: f64 = 700.;
+const MOST_DOTS: f64 = 4000.;
 
 pub struct Line<'a> {
     outline: &'a Outline,
@@ -77,7 +77,7 @@ impl<'a> Line<'a> {
 
     pub fn dashes(&self) -> String {
         let ruler = self.outline.ruler(0.);
-        let marks = ruler.marks(self.width.widest * DASH_PERIOD);
+        let marks = ruler.marks(self.width.widest * DASH_PERIOD, MOST_DASHES);
         let count = marks.len();
         let mut path = String::new();
         for (index, mark) in marks.iter().enumerate() {
@@ -106,7 +106,7 @@ impl<'a> Line<'a> {
     pub fn dots(&self) -> String {
         let ruler = self.outline.ruler(self.middle);
         let mut path = String::new();
-        for mark in ruler.marks(self.width.widest * DOT_PERIOD) {
+        for mark in ruler.marks(self.width.widest * DOT_PERIOD, MOST_DOTS) {
             let angle = ruler.angle_at(mark);
             let center = self.outline.position(angle, self.middle);
             let width = self.width.at(angle);
@@ -116,10 +116,13 @@ impl<'a> Line<'a> {
                 y: center.y,
             };
             step_to(&mut path, 'M', left);
-            let _ = write!(
-                path,
-                "a{radius:.3} {radius:.3} 0 1 1 {width:.3} 0a{radius:.3} {radius:.3} 0 1 1 -{width:.3} 0Z"
-            );
+            let (mut radii, mut across) = (String::new(), String::new());
+            push_number(&mut radii, radius);
+            push_number(&mut across, width);
+            for sign in ["", "-"] {
+                path.extend(["a", &radii, " ", &radii, " 0 1 1 ", sign, &across, " 0"]);
+            }
+            path.push('Z');
         }
         path
     }
@@ -225,6 +228,25 @@ mod tests {
         let (dashes, dots) = counts(5.);
         assert!((20..=24).contains(&dashes), "{dashes}");
         assert!(dots > 2 * dashes, "{dots}");
+    }
+
+    // 最大の枠の細い枠線でも、破線は約700本まで、点線は約4,000個までである。
+    #[test]
+    fn dashes_and_dots_of_the_largest_frame_stay_under_their_limits() {
+        let mut random = Random::new(42);
+        let size = Size {
+            width: 16384.,
+            height: 16384.,
+        };
+        let head = Head {
+            width: 2.,
+            height: 0.4,
+        };
+        let outline = Outline::new(size, head, 0., 0., &mut random);
+        let line = Line::new(&outline, 0.25, Width::new(0.5, 0., &mut random));
+
+        assert!((690..=707).contains(&line.dashes().matches('M').count()));
+        assert!((3990..=4007).contains(&line.dots().matches('M').count()));
     }
 
     // とがった矢印の破線は、辺に垂直に切れ、角ではL字形になる。

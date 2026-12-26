@@ -35,10 +35,17 @@ The template has one sample: a star. Change it into your own drawing function.
    ```
 
    On GitHub, make a new empty repository for your drawing function. Do not add a README, a `.gitignore` or a license there: the repository must have no commits.
-   Then push to it. Write its URL in place of `<url>`.
+   Write its URL in place of `<url>`.
 
    ```
    git remote add origin <url>
+   ```
+
+   Before you push, open `src/lib.rs` and change `namespace = "sosuisen"` to the owner of your repository, in lower case. Commit the change.
+   The checks on GitHub fail with the namespace of the sample. "The namespace and the Releases" tells more.
+
+   ```
+   git commit -am "chore: set the namespace"
    git push -u origin main
    ```
 
@@ -68,7 +75,7 @@ The template has one sample: a star. Change it into your own drawing function.
    cargo wasm
    ```
 
-   It builds `dist/<name>.wasm` and checks it in the same way as the app runs it.
+   It builds `dist/<namespace>.<name>.wasm` and checks it in the same way as the app runs it.
    It also draws the default values in four frame sizes: 1×1, 16384×1, 1×16384 and 16384×16384. It fails when one of them fails.
    When a check fails, it tells you which one, and it writes no file.
    The first run takes a few minutes.
@@ -106,6 +113,32 @@ The template has one sample: a star. Change it into your own drawing function.
 
    Start sss-zine again. Your drawing function is in the menu that adds a figure.
 
+## The namespace and the Releases
+
+`namespace` in `src/lib.rs` tells your plugins from the plugins of other people.
+Write the owner of your GitHub repository there, in lower case: your account name, or the name of your organization.
+It has 1 to 39 characters: lower-case letters, digits and `-`. It does not start or end with `-`.
+The sample has `sosuisen`. Change it before your first push, as "Start" tells.
+
+The namespace is a part of the name of the plugin file: `<namespace>.<name>.wasm`.
+So two plugins with the same package name, from two authors, can be in one plugin folder.
+
+`.github/workflows/ci.yml` uses the namespace in two ways.
+
+- On a pull request and on a push to `main`, `cargo wasm` fails when the namespace is not the owner of the repository.
+- After a push to `main`, it puts the plugin file on a GitHub Release of your repository. People can download the file from there.
+
+There is one Release for each plugin version. Its tag is `v<plugin version>`: `v1`, `v2` and so on.
+
+- Each push to `main` deletes the Release and the tag of the present plugin version, and makes them again at the pushed commit. For a short time, that Release is missing.
+- When you raise `plugin_version`, the next push makes a new Release. The Releases of the older plugin versions stay.
+- A change of documents only does not start the workflow.
+- People who watch the Releases of your repository may get a notice at each push.
+- When two pushes come close together, the run of the older commit does not replace the Release of the newer one.
+- It does not work in a repository with immutable releases. There, GitHub does not let the tag of a deleted Release be used again.
+
+You may delete the workflow and give your plugin file to people in your own way. Then nothing checks your namespace.
+
 ## What you change, and what you do not
 
 | Place | You | What it is |
@@ -118,7 +151,7 @@ The template has one sample: a star. Change it into your own drawing function.
 | `tools/` | do not change | The small programs that `cargo preview` and `cargo wasm` run. |
 | `.cargo/config.toml`, `rust-toolchain.toml` | do not change | The two commands and the Rust version. |
 | `install.sh`, `install.ps1` | do not change | The scripts that copy the plugin file. |
-| `.github/workflows/ci.yml` | do not change | The checks that GitHub runs for your repository. |
+| `.github/workflows/ci.yml` | do not change | The checks that GitHub runs for your repository, and the Release of the plugin file. |
 | `docs/rules.md`, `docs/rules.ja.md` | do not change | The rules. Read them. |
 | `AGENTS.md` | may add to | The instructions for a coding agent. You may add your own notes at the end. |
 

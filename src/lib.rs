@@ -17,6 +17,7 @@ use shape::{Head, Size};
 /// An arrow that points to the right, with a border, a fill and round corners.
 #[derive(Arguments)]
 #[drawing_function(
+    namespace = "sosuisen",
     name(en = "Arrow", ja = "矢印"),
     description(
         en = "Draws an arrow. Choose the size of the head, the border, the fill and the corner rounding.",

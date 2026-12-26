@@ -1,6 +1,11 @@
 # Do not change the steps of this file. It checks your drawing function on a pull
 # request and on a push to `main`: the format, Clippy, the tests, the build of
 # the preview, and the build and the checks of the plugin file.
+#
+# `cargo wasm` fails here when the `namespace` in src/lib.rs is not the owner of
+# this repository, in lower case.
+#
+# After a push to `main`, it also puts the plugin file on a GitHub Release.
 name: CI
 
 # A change of documents only does not start it.
@@ -68,3 +73,57 @@ jobs:
         run: |
           ./install.ps1 ci/check
           Get-Item "$env:USERPROFILE/.sss-zine/drawing-functions/ci/check/*.wasm"
+
+  # Puts the plugin file on a GitHub Release, after every check passed.
+  #
+  # There is one Release for each plugin version. Its tag is `v<plugin version>`.
+  # Each push to `main` deletes the Release and the tag of the present plugin
+  # version and makes them again at the pushed commit. The Releases of older
+  # plugin versions stay.
+  #
+  # It does not work in a repository with immutable releases: there, GitHub does
+  # not let the tag of a deleted Release be used again.
+  release:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    # Two runs never delete and make the same Release at the same time.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust
+        run: rustup toolchain install
+
+      - name: Cache the crates and the build results
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      # `cargo wasm` gives the plugin version as the output `plugin_version`.
+      - name: Build and check the plugin file
+        id: plugin
+        run: cargo wasm
+
+      - name: Delete the Release and the tag of this plugin version
+        env:
+          TAG: v${{ steps.plugin.outputs.plugin_version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
+
+      - name: Make the Release with the plugin file
+        env:
+          TAG: v${{ steps.plugin.outputs.plugin_version }}
+        run: |
+          gh release create "$TAG" dist/*.wasm \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --notes "The plugin file of plugin version ${TAG#v}, built from commit $GITHUB_SHA."

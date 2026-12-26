@@ -268,7 +268,7 @@ What this means for you:
 - The namespace has 1 to 39 characters: lower-case letters, digits and `-`. It does not start or end with `-`. The code does not compile with another namespace.
 - Write the owner of your GitHub repository, in lower case. The sample has `sosuisen`.
 - The plugin file is `dist/<namespace>.<name>.wasm`. `<name>` is the package name in `Cargo.toml`.
-- `cargo wasm` first deletes every `.wasm` file in `dist`. So `dist` holds one plugin file after it passes, and none after it fails.
+- `cargo wasm` first deletes every `.wasm` file in `dist`. So `dist` holds one plugin file after it passes, and none after a check fails. When the code does not compile, `cargo wasm` stops before it deletes, and an older file stays.
 - On GitHub Actions, `cargo wasm` fails when the namespace is not the owner of the repository. It reads the owner from `GITHUB_REPOSITORY_OWNER` and compares it in lower case. On your own machine, it does not compare.
 - The app does not compare the namespace with the name of the file. Do not rename the plugin file.
 - Do not change the namespace of a plugin that people already use. A saved figure finds its plugin by the name of the file.

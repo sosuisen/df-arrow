@@ -16,6 +16,12 @@ git clone https://github.com/sosuisen/drawing-function-template.git <name>
 cd <name>
 git remote rename origin template
 git remote add origin <url>
+```
+
+Then, before the first push, change `namespace = "sosuisen"` in `src/lib.rs` to the owner of their repository, in lower case, and commit it. The checks on GitHub fail with the namespace of the sample.
+
+```
+git commit -am "chore: set the namespace"
 git push -u origin main
 ```
 

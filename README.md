@@ -35,10 +35,17 @@ The template has one sample: a star. Change it into your own drawing function.
    ```
 
    On GitHub, make a new empty repository for your drawing function. Do not add a README, a `.gitignore` or a license there: the repository must have no commits.
-   Then push to it. Write its URL in place of `<url>`.
+   Write its URL in place of `<url>`.
 
    ```
    git remote add origin <url>
+   ```
+
+   Before you push, open `src/lib.rs` and change `namespace = "sosuisen"` to the owner of your repository, in lower case. Commit the change.
+   The checks on GitHub fail with the namespace of the sample. "The namespace and the Releases" tells more.
+
+   ```
+   git commit -am "chore: set the namespace"
    git push -u origin main
    ```
 
@@ -61,7 +68,6 @@ The template has one sample: a star. Change it into your own drawing function.
    The outline of the sample star keeps its width when the frame changes.
 
 3. Change `src/lib.rs` into your own drawing function. Close the preview and run `cargo preview` again to see it.
-   Change `namespace = "sosuisen"` there to the owner of your GitHub repository, in lower case. "The namespace and the Releases" tells more.
 4. In `Cargo.toml`, change the `[package]` part: the name, the version, the authors and the license.
 5. Build the plugin file.
 
@@ -112,7 +118,7 @@ The template has one sample: a star. Change it into your own drawing function.
 `namespace` in `src/lib.rs` tells your plugins from the plugins of other people.
 Write the owner of your GitHub repository there, in lower case: your account name, or the name of your organization.
 It has 1 to 39 characters: lower-case letters, digits and `-`. It does not start or end with `-`.
-The sample has `sosuisen`. Change it before your first push.
+The sample has `sosuisen`. Change it before your first push, as "Start" tells.
 
 The namespace is a part of the name of the plugin file: `<namespace>.<name>.wasm`.
 So two plugins with the same package name, from two authors, can be in one plugin folder.
@@ -127,7 +133,8 @@ There is one Release for each plugin version. Its tag is `v<plugin version>`: `v
 - Each push to `main` deletes the Release and the tag of the present plugin version, and makes them again at the pushed commit. For a short time, that Release is missing.
 - When you raise `plugin_version`, the next push makes a new Release. The Releases of the older plugin versions stay.
 - A change of documents only does not start the workflow.
-- People who watch the Releases of your repository get a notice at each push.
+- People who watch the Releases of your repository may get a notice at each push.
+- When two pushes come close together, the run of the older commit does not replace the Release of the newer one.
 - It does not work in a repository with immutable releases. There, GitHub does not let the tag of a deleted Release be used again.
 
 You may delete the workflow and give your plugin file to people in your own way. Then nothing checks your namespace.

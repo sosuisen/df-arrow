@@ -14,8 +14,11 @@ use drawing_function_sdk::{Arguments, Choice, Color, Draw, Frame, Invalid, Messa
 // The app shows the one of its language.
 // Raise `plugin_version` when you change the fields or the picture of a
 // plugin that people already use.
+// `namespace` tells your plugins from those of other people. Write the owner
+// of your GitHub repository, in lower case.
 #[derive(Arguments)]
 #[drawing_function(
+    namespace = "sosuisen",
     name(en = "Star", ja = "星"),
     description(
         en = "Draws a star. Choose the number of its points.",
